@@ -12,7 +12,8 @@ import type { Consent } from '@/lib/privacy';
 import { loadHobbies, recordEvent, submitInquiry, validateInquiry } from '@/lib/db';
 import type { AnalyticsEvent, Hobby, Inquiry } from '@/lib/db';
 
-const sections=['home','about','skills','services','experience','hobbies','projects','contact'];
+const sections=['home','projects','about','services','skills','experience','hobbies','contact'];
+const primarySections=['home','projects','about','services','experience','contact'];
 const serviceKeys=['web','mobile','aiot','db','automation','design'] as const;
 const serviceMarks=['window','phone','cpu','database','arrow-repeat','brush'];
 const topicKeys=['web','mobile','aiot','database','research','other'] as const;
@@ -22,20 +23,10 @@ function Icon({name,className=''}:{name:string;className?:string}){
   return <i aria-hidden="true" className={'bi bi-'+name+' '+className}/>;
 }
 function ClassicHeading({name,title,subtitle,center=true}:{name:string;title:string;subtitle?:string;center?:boolean}){
-  return <><p className={'section__eyebrow'+(center?' center':'')}>{name}</p><h2 className={'section__title'+(center?' center':'')}>{title}</h2>{subtitle&&<p className={'section__lede'+(center?' center':'')}>{subtitle}</p>}</>;
+  return <><p className={'section__eyebrow'+(center?' center':'')}>{name.replace(/^\/\/\s*/, '')}</p><h2 className={'section__title'+(center?' center':'')}>{title}</h2>{subtitle&&<p className={'section__lede'+(center?' center':'')}>{subtitle}</p>}</>;
 }
-function TypedRole({lang}:{lang:Lang}){
-  const roles=[t(lang,'classic.hero.role3'),t(lang,'classic.hero.role1'),t(lang,'classic.hero.role2')];
-  const [shown,setShown]=useState(roles[0]);
-  useEffect(()=>{
-    const values=[t(lang,'classic.hero.role3'),t(lang,'classic.hero.role1'),t(lang,'classic.hero.role2')];
-    setShown(values[0]);
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    let index=0,length=values[0].length,erasing=true,timeout:ReturnType<typeof setTimeout>;
-    const tick=()=>{const value=values[index]; if(erasing){length--;setShown(value.slice(0,length));if(length===0){index=(index+1)%values.length;erasing=false;}timeout=setTimeout(tick,erasing?36:130);}else{length++;setShown(values[index].slice(0,length));if(length>=values[index].length){erasing=true;timeout=setTimeout(tick,1800);}else timeout=setTimeout(tick,52);}};
-    timeout=setTimeout(tick,1700);return()=>clearTimeout(timeout);
-  },[lang]);
-  return <p className="hero__role"><span className="sr-only">{roles[0]}</span><span aria-hidden="true">{shown}<span className="caret">|</span></span></p>;
+function HeroRole({lang}:{lang:Lang}){
+  return <p className="hero__role">{t(lang,'hero.kicker')}</p>;
 }
 function ProjectCover({project}:{project:Project}){
   return <div className={`project-cover cover-${project.color} cover-${project.id}`} aria-hidden="true">
@@ -93,6 +84,17 @@ export default function Portfolio(){
     return ()=>observer.disconnect();
   },[]);
   useEffect(()=>{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('entered');
+        observer.unobserve(entry.target);
+      }
+    },{threshold:.12});
+    document.querySelectorAll('.section__inner, .strip__inner').forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
     const handler=(e:KeyboardEvent)=>{if(e.key==='Escape'&&mobileOpen){setMobileOpen(false);navButton.current?.focus();}};
     document.addEventListener('keydown',handler);return()=>document.removeEventListener('keydown',handler);
   },[mobileOpen]);
@@ -112,7 +114,7 @@ export default function Portfolio(){
       <div className="navbar__inner">
         <a href="#home" className="brand" aria-label="Dellyboo home" onClick={()=>setMobileOpen(false)}><span className="brand__tag">&lt;/&gt;</span><span className="brand__text">dellyboo</span></a>
         <nav className="nav-links" aria-label="Main navigation">
-          {sections.map(id=><a key={id} href={'#'+id} className={'nav-link'+(active===id?' active':'')} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+id)}</a>)}
+          {primarySections.map(id=><a key={id} href={'#'+id} className={'nav-link'+(active===id?' active':'')} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+id)}</a>)}
         </nav>
         <div className="navbar__right">
           <label className="language-control"><span className="flag" aria-hidden="true">{languageFlags[lang]}</span><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{l.toUpperCase()} – {languageNames[l]}</option>)}</select></label>
@@ -132,21 +134,34 @@ export default function Portfolio(){
           <div className="hero__photo-wrap">
             <div className="hero__ring" aria-hidden="true"/>
             <div className="hero__photo-frame"><Image src="/assets/avatar.webp" alt="Portrait of Mugisha Dear Duvet" width={1024} height={1024} priority className="hero__photo"/></div>
-            {['filetype-js','database','phone','cpu'].map((icon,i)=><span key={icon} className={'float-badge float-badge--'+(i+1)}><Icon name={icon}/></span>)}
           </div>
           <div className="hero__copy">
             <p className="eyebrow"><span className="eyebrow__dot"/>{tr('hero.status')}</p>
             <h1 className="hero__title" id="hero-title">{classic('hero.greeting')} <span className="grad-text">Mugisha Dear Duvet</span></h1>
-            <TypedRole lang={lang}/>
+            <HeroRole lang={lang}/>
             <p className="hero__desc">{tr('hero.body')}</p>
             <div className="hero__actions"><a className="btn btn--primary" href="#projects"><Icon name="collection"/>{tr('hero.cta1')}</a><a className="btn btn--ghost" href="#contact"><Icon name="envelope"/>{tr('hero.cta2')}</a></div>
           </div>
         </div>
-        <a href="#about" className="scroll-cue" aria-label="Scroll to About section"><span>scroll</span><Icon name="arrow-down"/></a>
+        <a href="#projects" className="scroll-cue" aria-label={tr('nav.projects')}><Icon name="arrow-down"/></a>
+      </section>
+      <section id="projects" className="section">
+        <div className="section__inner"><ClassicHeading name={classic('projects.eyebrow')} title={classic('projects.title')} subtitle={classic('projects.lede')}/>
+          <div className="tabs" role="group" aria-label="Filter projects">{categories.map(c=><button key={c} type="button" className={filter===c?'tab active':'tab'} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c==='all'?tr('work.all'):c}</button>)}</div>
+          <div className="projects-grid">{filtered.map(p=><article className={'project-card'+(p.featured?' project-card--featured':'')} key={p.id}>
+            {p.featured&&<div className="featured-art"><ProjectCover project={p}/></div>}
+            <div className="project-card__body">
+            <div className="project-card__top"><Icon name={projectIcons[p.id]||'code'}/><span className="project-card__tag-primary">{p.category} · {tr('work.status.'+p.id)}</span></div>
+            <h3>{p.name}</h3><p>{tr('work.desc.'+p.id)}</p>
+            <div className="project-card__tags">{p.stack.map(s=><span className="tag" key={s}>{s}</span>)}</div>
+            <div className="project-card__links"><button className="link-btn" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><Icon name="info-circle"/>{tr('work.details')}</button>{p.href&&<a className="link-btn" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}><Icon name={p.link==='View source'?'github':'box-arrow-up-right'}/>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}</div>
+            </div>
+          </article>)}</div>
+        </div>
       </section>
       <section id="about" className="section">
         <div className="section__inner about">
-          <div className="about__copy"><ClassicHeading name={classic('about.eyebrow')} title={classic('about.title')} center={false}/><p className="about__text">{tr('about.p1')}</p><p className="about__text">{tr('about.p2')}</p></div>
+          <div className="about__copy"><ClassicHeading name={classic('about.eyebrow')} title={classic('about.title')} center={false}/><p className="about__text">{tr('about.p1')}</p><p className="about__text">{tr('about.p2')}</p><div className="about__links"><a href="#skills">{tr('nav.skills')} <Icon name="arrow-down-right"/></a><a href="#hobbies">{tr('nav.hobbies')} <Icon name="arrow-down-right"/></a></div></div>
           <div className="spec-card">
             <div className="spec-row"><span className="spec-key"><Icon name="geo-alt"/>{classic('about.location_label')}</span><span className="spec-val">Kobe, Japan · GMT+9</span></div>
             <div className="spec-row"><span className="spec-key"><Icon name="bullseye"/>{classic('about.focus_label')}</span><span className="spec-val">Web &amp; mobile apps · AI · IoT</span></div>
@@ -156,14 +171,14 @@ export default function Portfolio(){
           </div>
         </div>
       </section>
-      <section id="skills" className="section section--alt">
-        <div className="section__inner"><ClassicHeading name={classic('skills.eyebrow')} title={classic('skills.title')} subtitle={classic('skills.lede')}/>
-          <div className="panels">{classicSkills.map((skill,i)=><article className="panel" key={skill.label}><div className="panel__head"><Icon name={skillIcons[i]} className="panel__icon"/><h3>{skill.label==='workflow'?classic('skills.workflow'):tr('skills.'+skill.label)}</h3></div><ul className="panel__list">{skill.tools.map(tool=><li key={tool}><Icon name={tool.includes('SQL')||tool==='Supabase'?'database':i===3?'phone':i===4?'cpu':i===5?'palette':i===6?'check2-circle':'code-slash'}/>{tool}</li>)}</ul></article>)}</div>
-        </div>
-      </section>
       <section id="services" className="section">
         <div className="section__inner"><ClassicHeading name={classic('services.eyebrow')} title={classic('services.title')}/>
           <div className="services-grid">{serviceKeys.map((k,i)=><article className="service-card" key={k}><Icon name={serviceMarks[i]} className="service-card__icon"/><h3>{tr('services.'+k)}</h3><p>{tr('services.'+k+'.desc')}</p></article>)}</div>
+        </div>
+      </section>
+      <section id="skills" className="section section--alt">
+        <div className="section__inner"><ClassicHeading name={classic('skills.eyebrow')} title={classic('skills.title')} subtitle={classic('skills.lede')}/>
+          <div className="panels">{classicSkills.map((skill,i)=><article className="panel" key={skill.label}><div className="panel__head"><Icon name={skillIcons[i]} className="panel__icon"/><h3>{skill.label==='workflow'?classic('skills.workflow'):tr('skills.'+skill.label)}</h3></div><ul className="panel__list">{skill.tools.map(tool=><li key={tool}><Icon name={tool.includes('SQL')||tool==='Supabase'?'database':i===3?'phone':i===4?'cpu':i===5?'palette':i===6?'check2-circle':'code-slash'}/>{tool}</li>)}</ul></article>)}</div>
         </div>
       </section>
       <section id="experience" className="section section--alt">
@@ -175,17 +190,6 @@ export default function Portfolio(){
       <section id="hobbies" className="section section--alt">
         <div className="section__inner"><ClassicHeading name={classic('hobbies.eyebrow')} title={classic('hobbies.title')} subtitle={classic('hobbies.lede')}/>
           <div className="hobbies-grid">{hobbies.map(h=><button className="hobby-card" key={h.id} onClick={()=>setHobby(h)}><span className="hobby-card__media">{h.image_url?<img src={h.image_url} alt="" loading="lazy"/>:<Icon name={h.icon==='camera'?'camera':h.icon==='game'?'controller':h.icon==='globe'?'globe':'stars'}/>}</span><span className="hobby-card__body"><strong>{h.title}</strong><p>{h.description}</p><span className="hobby-card__more">{classic('hobbies.readmore')} <Icon name="arrow-up-right"/></span></span></button>)}</div>
-        </div>
-      </section>
-      <section id="projects" className="section">
-        <div className="section__inner"><ClassicHeading name={classic('projects.eyebrow')} title={classic('projects.title')} subtitle={classic('projects.lede')}/>
-          <div className="tabs" role="group" aria-label="Filter projects">{categories.map(c=><button key={c} type="button" className={filter===c?'tab active':'tab'} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c==='all'?tr('work.all'):c}</button>)}</div>
-          <div className="projects-grid">{filtered.map(p=><article className="project-card" key={p.id}>
-            <div className="project-card__top"><Icon name={projectIcons[p.id]||'code'}/><span className="project-card__tag-primary">{p.category} · {tr('work.status.'+p.id)}</span></div>
-            <h3>{p.name}</h3><p>{tr('work.desc.'+p.id)}</p>
-            <div className="project-card__tags">{p.stack.map(s=><span className="tag" key={s}>{s}</span>)}</div>
-            <div className="project-card__links"><button className="link-btn" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><Icon name="info-circle"/>{tr('work.details')}</button>{p.href&&<a className="link-btn" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}><Icon name={p.link==='View source'?'github':'box-arrow-up-right'}/>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}</div>
-          </article>)}</div>
         </div>
       </section>
       <section id="contact" className="section section--alt">
