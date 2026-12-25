@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, MouseEvent as ReactMouseEvent } from 'react';
+import type { FormEvent } from 'react';
 import Image from 'next/image';
-import { projects, skills, experience, fallbackHobbies, languages, languageNames, languageFlags, EMAIL, GITHUB, LINKEDIN } from '@/lib/content';
+import { projects, skills, experience, fallbackHobbies, languages, languageNames, languageFlags, GITHUB, LINKEDIN } from '@/lib/content';
 import type { Lang, Project } from '@/lib/content';
 import { t } from '@/lib/i18n';
 import { CONSENT_COOKIE, LANG_COOKIE, getLang, parseConsent, setPreference } from '@/lib/privacy';
@@ -11,14 +11,30 @@ import type { Consent } from '@/lib/privacy';
 import { loadHobbies, recordEvent, submitInquiry, validateInquiry } from '@/lib/db';
 import type { AnalyticsEvent, Hobby, Inquiry } from '@/lib/db';
 
-const sections=['home','projects','about','skills','services','experience','hobbies','contact'];
+const sections=['home','about','skills','services','experience','hobbies','projects','contact'];
 const serviceKeys=['web','mobile','aiot','db','automation','design'] as const;
-const serviceMarks=['⌘','▣','⚡','◫','↻','✳'];
+const serviceMarks=['window','phone','cpu','database','arrow-repeat','brush'];
 const topicKeys=['web','mobile','aiot','database','research','other'] as const;
 const categories=['all','Mobility','AIoT','AI','Web'] as const;
 
-function SectionHeading({kicker,title,subtitle}: {kicker?:string;title:string;subtitle?:string}){
-  return <div className="section-heading">{kicker&&<p className="section-kicker">{kicker}</p>}<h2>{title}</h2>{subtitle&&<p className="section-intro">{subtitle}</p>}</div>;
+function Icon({name,className=''}:{name:string;className?:string}){
+  return <i aria-hidden="true" className={'bi bi-'+name+' '+className}/>;
+}
+function ClassicHeading({name,title,subtitle,center=true}:{name:string;title:string;subtitle?:string;center?:boolean}){
+  return <><p className={'section__eyebrow'+(center?' center':'')}>{name}</p><h2 className={'section__title'+(center?' center':'')}>{title}</h2>{subtitle&&<p className={'section__lede'+(center?' center':'')}>{subtitle}</p>}</>;
+}
+function TypedRole({lang}:{lang:Lang}){
+  const roles=[t(lang,'classic.hero.role3'),t(lang,'classic.hero.role1'),t(lang,'classic.hero.role2')];
+  const [shown,setShown]=useState(roles[0]);
+  useEffect(()=>{
+    const values=[t(lang,'classic.hero.role3'),t(lang,'classic.hero.role1'),t(lang,'classic.hero.role2')];
+    setShown(values[0]);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let index=0,length=values[0].length,erasing=true,timeout:ReturnType<typeof setTimeout>;
+    const tick=()=>{const value=values[index]; if(erasing){length--;setShown(value.slice(0,length));if(length===0){index=(index+1)%values.length;erasing=false;}timeout=setTimeout(tick,erasing?36:130);}else{length++;setShown(values[index].slice(0,length));if(length>=values[index].length){erasing=true;timeout=setTimeout(tick,1800);}else timeout=setTimeout(tick,52);}};
+    timeout=setTimeout(tick,1700);return()=>clearTimeout(timeout);
+  },[lang]);
+  return <p className="hero__role"><span className="sr-only">{roles[0]}</span><span aria-hidden="true">{shown}<span className="caret">|</span></span></p>;
 }
 function ProjectCover({project}:{project:Project}){
   return <div className={`project-cover cover-${project.color} cover-${project.id}`} aria-hidden="true">
@@ -85,116 +101,115 @@ export default function Portfolio(){
   function track(event:AnalyticsEvent){if(consent==='analytics')void recordEvent(event,lang);}
   function openProject(p:Project){setSelected(p);track('project_open');}
   const filtered=projects.filter(p=>filter==='all'||p.category===filter);
-  return <>
+  const classic=(key:string)=>tr('classic.'+key);
+  const skillIcons=['window-stack','hdd-network','database','phone','cpu','brush','tools'];
+  const classicSkills=[...skills,{label:'workflow',tools:['Git & GitHub','Software debugging','Clear communication','Software testing']}];
+  const projectIcons:Record<string,string>={boxa:'car-front',smartgas:'fire',talent:'people',nebonga:'globe',restaurant:'cup-hot',request:'clipboard-check',kobe:'geo-alt',studio:'window'};
+  return <div className="classic">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <header className="site-header">
-      <div className="header-inner">
-        <a href="#home" className="brand" aria-label="Dellyboo home" onClick={()=>setMobileOpen(false)}><span className="brand-mark">D</span><span>dellyboo<span className="accent">.</span></span></a>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {['home','projects','about','skills','experience','contact'].map(id=><a key={id} href={'#'+id} className={active===id?'active':''} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+(id==='projects'?'work':id))}</a>)}
+    <header className="navbar" id="navbar">
+      <div className="navbar__inner">
+        <a href="#home" className="brand" aria-label="Dellyboo home" onClick={()=>setMobileOpen(false)}><span className="brand__tag">&lt;/&gt;</span><span className="brand__text">dellyboo</span></a>
+        <nav className="nav-links" aria-label="Main navigation">
+          {sections.map(id=><a key={id} href={'#'+id} className={'nav-link'+(active===id?' active':'')} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+id)}</a>)}
         </nav>
-        <div className="header-actions">
+        <div className="navbar__right">
           <label className="language-control"><span className="flag" aria-hidden="true">{languageFlags[lang]}</span><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{l.toUpperCase()} – {languageNames[l]}</option>)}</select></label>
-          <a className="button header-cta" href="#contact">{tr('nav.contactMe')}</a>
-          <button ref={navButton} className="icon-button menu-button" type="button" aria-label={tr('nav.menu')} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}>{mobileOpen?'×':'☰'}</button>
+          <a className="btn btn--sm btn--primary nav-cta" href="#contact"><Icon name="rocket-takeoff"/>{tr('nav.contactMe')}</a>
+          <button ref={navButton} className={'nav-toggle'+(mobileOpen?' is-open':'')} type="button" aria-label={tr('nav.menu')} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}><span/><span/><span/></button>
         </div>
       </div>
-      <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation" hidden={!mobileOpen}>
-        {sections.map(id=><a key={id} href={'#'+id} onClick={()=>{setMobileOpen(false);setActive(id);}} aria-current={active===id?'location':undefined}>{tr('nav.'+(id==='projects'?'work':id))}</a>)}
+      <nav id="mobile-navigation" className="classic-mobile-nav" aria-label="Mobile navigation" hidden={!mobileOpen}>
+        {sections.map(id=><a className="nav-link" key={id} href={'#'+id} onClick={()=>{setMobileOpen(false);setActive(id);}} aria-current={active===id?'location':undefined}>{tr('nav.'+id)}</a>)}
       </nav>
     </header>
     <main id="main-content">
-      <section id="home" className="hero section" aria-labelledby="hero-title">
-        <div className="hero-aura"/>
-        <div className="container hero-grid">
-          <div className="hero-content">
-            <p className="hero-kicker"><span className="status-dot"/>{tr('hero.kicker')}</p>
-            <p className="hero-name">{tr('hero.intro')}</p>
-            <h1 id="hero-title">{tr('hero.headline')}</h1>
-            <p className="hero-description">{tr('hero.body')}</p>
-            <div className="hero-buttons"><a className="button primary" href="#projects">{tr('hero.cta1')}<span aria-hidden="true">↘</span></a><a className="button secondary" href="#contact">{tr('hero.cta2')}</a></div>
-            <div className="hero-socials"><a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href={'mailto:'+EMAIL}>Email</a></div>
+      <section id="home" className="hero" aria-labelledby="hero-title">
+        <div className="hero__blobs" aria-hidden="true"><span className="blob blob--1"/><span className="blob blob--2"/><span className="blob blob--3"/></div>
+        <div className="hero__inner">
+          <div className="hero__photo-wrap">
+            <div className="hero__ring" aria-hidden="true"/>
+            <div className="hero__photo-frame"><Image src="/assets/avatar.webp" alt="Portrait of Mugisha Dear Duvet" width={1024} height={1024} priority className="hero__photo"/></div>
+            {['filetype-js','database','phone','cpu'].map((icon,i)=><span key={icon} className={'float-badge float-badge--'+(i+1)}><Icon name={icon}/></span>)}
           </div>
-          <div className="hero-photo-wrap">
-            <div className="photo-accent"/>
-            <div className="photo-frame">
-              <Image src="/assets/avatar.webp" alt="Portrait of Mugisha Dear Duvet" width={1024} height={1024} priority className="hero-photo"/>
-              <div className="photo-label"><div><span>SOFTWARE ENGINEER</span><strong>Mugisha Dear Duvet</strong></div><span className="photo-name-mark">D.</span></div>
-            </div>
-            <div className="location-chip"><span className="status-dot"/>{tr('hero.status')}</div>
+          <div className="hero__copy">
+            <p className="eyebrow"><span className="eyebrow__dot"/>{tr('hero.status')}</p>
+            <h1 className="hero__title" id="hero-title">{classic('hero.greeting')} <span className="grad-text">Mugisha Dear Duvet</span></h1>
+            <TypedRole lang={lang}/>
+            <p className="hero__desc">{tr('hero.body')}</p>
+            <div className="hero__actions"><a className="btn btn--primary" href="#projects"><Icon name="collection"/>{tr('hero.cta1')}</a><a className="btn btn--ghost" href="#contact"><Icon name="envelope"/>{tr('hero.cta2')}</a></div>
           </div>
         </div>
-        <div className="container hero-meta" aria-label="Professional focus">
-          <div><span className="meta-icon">◎</span><span>{tr('hero.degree')}</span></div>
-          <div><span className="meta-icon">⌁</span><span>{tr('hero.origin')}</span></div>
-          <div><span className="meta-icon">⌘</span><span>{tr('hero.focus')}</span></div>
-        </div>
+        <a href="#about" className="scroll-cue" aria-label="Scroll to About section"><span>scroll</span><Icon name="arrow-down"/></a>
       </section>
-      <section id="projects" className="section work-section">
-        <div className="container">
-          <SectionHeading kicker={tr('work.eyebrow')} title={tr('work.title')} subtitle={tr('work.subtitle')}/>
-          <div className="tabs" role="group" aria-label="Filter projects">
-            {categories.map(c=><button key={c} type="button" className={filter===c?'tab active':'tab'} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c==='all'?tr('work.all'):c}</button>)}
-          </div>
-          <div className="work-grid">
-            {filtered.map(p=><article className={'project-card'+(p.featured?' featured':'')} key={p.id}>
-              <button className="cover-button" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><ProjectCover project={p}/></button>
-              <div className="project-content">
-                <div className="project-topline"><span className={'project-status status-'+p.color}>{tr('work.status.'+p.id)}</span><span>{p.category}</span></div>
-                <h3>{p.name}</h3><p>{tr('work.desc.'+p.id)}</p>
-                <ul className="tag-list">{p.stack.map(s=><li key={s}>{s}</li>)}</ul>
-                <div className="project-actions"><button className="text-link" onClick={()=>openProject(p)}>{tr('work.details')} <span aria-hidden="true">↗</span></button>{p.href&&<a className="text-link secondary-link" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}</div>
-              </div>
-            </article>)}
+      <section id="about" className="section">
+        <div className="section__inner about">
+          <div className="about__copy"><ClassicHeading name={classic('about.eyebrow')} title={classic('about.title')} center={false}/><p className="about__text">{tr('about.p1')}</p><p className="about__text">{tr('about.p2')}</p></div>
+          <div className="spec-card">
+            <div className="spec-row"><span className="spec-key"><Icon name="geo-alt"/>{classic('about.location_label')}</span><span className="spec-val">Kobe, Japan · GMT+9</span></div>
+            <div className="spec-row"><span className="spec-key"><Icon name="bullseye"/>{classic('about.focus_label')}</span><span className="spec-val">Web &amp; mobile apps · AI · IoT</span></div>
+            <div className="spec-row"><span className="spec-key"><Icon name="stack"/>{classic('about.stack_label')}</span><span className="spec-val">Python · PHP · JavaScript · React · Supabase</span></div>
+            <div className="spec-row"><span className="spec-key"><Icon name="mortarboard"/>{tr('about.education')}</span><span className="spec-val">Kobe Institute of Computing · Master’s<br/>Gujarat Technological University · B.E.</span></div>
+            <div className="spec-row"><span className="spec-key"><Icon name="lightning-charge"/>{classic('about.availability_label')}</span><span className="spec-val status-open"><span className="status-dot"/>{tr('hero.status')}</span></div>
           </div>
         </div>
       </section>
-      <section id="about" className="section about-section">
-        <div className="container about-grid">
-          <div><SectionHeading kicker={tr('nav.about')} title={tr('about.title')}/><p className="about-copy">{tr('about.p1')}</p><p className="about-copy">{tr('about.p2')}</p><a className="button secondary" href="#experience">{tr('nav.experience')} <span aria-hidden="true">↘</span></a></div>
-          <div className="profile-panel">
-            <div className="profile-heading"><span className="brand-mark">D</span><div><strong>Mugisha Dear Duvet</strong><span>Software Engineer / AIoT</span></div></div>
-            <dl><div><dt>{tr('about.base')}</dt><dd>Kobe, Hyogo, Japan</dd></div><div><dt>{tr('about.education')}</dt><dd>Kobe Institute of Computing · Master’s<br/> Gujarat Technological University · B.E.</dd></div><div><dt>{tr('about.interests')}</dt><dd>AIoT, Mobility, Digital inclusion</dd></div><div><dt>{tr('language')}</dt><dd>English · Français · Ikirundi · 日本語 (basic)</dd></div></dl>
-          </div>
+      <section id="skills" className="section section--alt">
+        <div className="section__inner"><ClassicHeading name={classic('skills.eyebrow')} title={classic('skills.title')} subtitle={classic('skills.lede')}/>
+          <div className="panels">{classicSkills.map((skill,i)=><article className="panel" key={skill.label}><div className="panel__head"><Icon name={skillIcons[i]} className="panel__icon"/><h3>{skill.label==='workflow'?classic('skills.workflow'):tr('skills.'+skill.label)}</h3></div><ul className="panel__list">{skill.tools.map(tool=><li key={tool}><Icon name={tool.includes('SQL')||tool==='Supabase'?'database':i===3?'phone':i===4?'cpu':i===5?'palette':i===6?'check2-circle':'code-slash'}/>{tool}</li>)}</ul></article>)}</div>
         </div>
       </section>
-      <section id="skills" className="section">
-        <div className="container"><SectionHeading kicker={tr('nav.skills')} title={tr('skills.title')} subtitle={tr('skills.subtitle')}/><div className="skills-grid">{skills.map((s,i)=><article className="skill-card" key={s.label}><div className="skill-mark" aria-hidden="true">{['◈','⌘','◫','▣','⚡','✳'][i]}</div><h3>{tr('skills.'+s.label)}</h3><ul className="tag-list">{s.tools.map(tool=><li key={tool}>{tool}</li>)}</ul></article>)}</div></div>
+      <section id="services" className="section">
+        <div className="section__inner"><ClassicHeading name={classic('services.eyebrow')} title={classic('services.title')}/>
+          <div className="services-grid">{serviceKeys.map((k,i)=><article className="service-card" key={k}><Icon name={serviceMarks[i]} className="service-card__icon"/><h3>{tr('services.'+k)}</h3><p>{tr('services.'+k+'.desc')}</p></article>)}</div>
+        </div>
       </section>
-      <section id="services" className="section services-section">
-        <div className="container"><SectionHeading kicker={tr('nav.services')} title={tr('services.title')}/><div className="service-grid">{serviceKeys.map((k,i)=><article className="service-card" key={k}><span className="service-mark" aria-hidden="true">{serviceMarks[i]}</span><div><h3>{tr('services.'+k)}</h3><p>{tr('services.'+k+'.desc')}</p></div></article>)}</div></div>
+      <section id="experience" className="section section--alt">
+        <div className="section__inner"><ClassicHeading name={'// '+tr('nav.experience').toLowerCase()} title={tr('experience.title')} subtitle={tr('experience.subtitle')}/>
+          <div className="experience-grid">{experience.map((e,i)=><article className="experience-card" key={e.company}><div className="experience-card__top"><span className="experience-card__type">{e.period}</span><Icon name={['mortarboard','building','code-slash','laptop','people','award'][i]}/></div><h3>{e.company}</h3><p className="experience-card__role">{e.role}</p><p>{e.desc}</p></article>)}</div>
+        </div>
       </section>
-      <section id="experience" className="section">
-        <div className="container"><SectionHeading kicker={tr('nav.experience')} title={tr('experience.title')} subtitle={tr('experience.subtitle')}/><div className="timeline">{experience.map((e,i)=><article className="timeline-item" key={e.company}><span className="timeline-node" aria-hidden="true"/><div className="timeline-date">{e.period}</div><div className="timeline-content"><h3>{e.company}</h3><p className="role-title">{e.role}</p><p>{e.desc}</p></div></article>)}</div></div>
+      <section className="strip"><div className="section__inner strip__inner">{(['fast','comm','clean'] as const).map((k,i)=><div key={k} className="strip__item"><Icon name={['rocket-takeoff','chat-dots','code-square'][i]} className="strip__icon"/><h4>{classic('strip.'+k+'.title')}</h4><p>{classic('strip.'+k+'.desc')}</p></div>)}</div></section>
+      <section id="hobbies" className="section section--alt">
+        <div className="section__inner"><ClassicHeading name={classic('hobbies.eyebrow')} title={classic('hobbies.title')} subtitle={classic('hobbies.lede')}/>
+          <div className="hobbies-grid">{hobbies.map(h=><button className="hobby-card" key={h.id} onClick={()=>setHobby(h)}><span className="hobby-card__media">{h.image_url?<img src={h.image_url} alt="" loading="lazy"/>:<Icon name={h.icon==='camera'?'camera':h.icon==='game'?'controller':h.icon==='globe'?'globe':'stars'}/>}</span><span className="hobby-card__body"><strong>{h.title}</strong><p>{h.description}</p><span className="hobby-card__more">{classic('hobbies.readmore')} <Icon name="arrow-up-right"/></span></span></button>)}</div>
+        </div>
       </section>
-      <section id="hobbies" className="section hobbies-section">
-        <div className="container"><SectionHeading kicker={tr('nav.hobbies')} title={tr('hobbies.title')} subtitle={tr('hobbies.subtitle')}/><div className="hobby-grid">{hobbies.map(h=><button className="hobby-card" key={h.id} onClick={()=>setHobby(h)}>{h.image_url?<span className="hobby-image" style={{backgroundImage:'url('+JSON.stringify(h.image_url)+')'}}/>:<span className="hobby-icon" aria-hidden="true">{h.icon==='camera'?'◉':h.icon==='game'?'▣':h.icon==='globe'?'◎':'✳'}</span>}<span className="hobby-body"><strong>{h.title}</strong><span>{h.description}</span></span><span className="hobby-open" aria-hidden="true">↗</span></button>)}</div></div>
+      <section id="projects" className="section">
+        <div className="section__inner"><ClassicHeading name={classic('projects.eyebrow')} title={classic('projects.title')} subtitle={classic('projects.lede')}/>
+          <div className="tabs" role="group" aria-label="Filter projects">{categories.map(c=><button key={c} type="button" className={filter===c?'tab active':'tab'} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c==='all'?tr('work.all'):c}</button>)}</div>
+          <div className="projects-grid">{filtered.map(p=><article className="project-card" key={p.id}>
+            <div className="project-card__top"><Icon name={projectIcons[p.id]||'code'}/><span className="project-card__tag-primary">{p.category} · {tr('work.status.'+p.id)}</span></div>
+            <h3>{p.name}</h3><p>{tr('work.desc.'+p.id)}</p>
+            <div className="project-card__tags">{p.stack.map(s=><span className="tag" key={s}>{s}</span>)}</div>
+            <div className="project-card__links"><button className="link-btn" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><Icon name="info-circle"/>{tr('work.details')}</button>{p.href&&<a className="link-btn" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}><Icon name={p.link==='View source'?'github':'box-arrow-up-right'}/>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}</div>
+          </article>)}</div>
+        </div>
       </section>
-      <section id="contact" className="section contact-section">
-        <div className="container contact-grid">
-          <div><SectionHeading kicker={tr('nav.contact')} title={tr('contact.title')} subtitle={tr('contact.desc')}/><div className="contact-links"><a href={'mailto:'+EMAIL}><span className="contact-icon">✉</span><span>{EMAIL}</span></a><a href={GITHUB} target="_blank" rel="noopener noreferrer"><span className="contact-icon">⌘</span><span>GitHub / Dellyboo</span></a><a href={LINKEDIN} target="_blank" rel="noopener noreferrer"><span className="contact-icon">in</span><span>LinkedIn / Mugisha Dear Duvet</span></a><div><span className="contact-icon">◎</span><span>Kobe, Japan · GMT+9</span></div></div></div>
+      <section id="contact" className="section section--alt">
+        <div className="section__inner contact">
+          <div><ClassicHeading name={classic('contact.eyebrow')} title={classic('contact.title')} center={false}/><p className="about__text">{tr('contact.desc')}</p><div className="contact__direct"><a className="contact-line" href="#contact-form"><Icon name="envelope-at"/>{tr('contact.formLink')}</a><span className="contact-line contact-line--muted"><Icon name="geo-alt"/>Kobe, Japan · GMT+9</span></div><div className="socials"><a className="social-icon" href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="github"/></a><a className="social-icon" href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icon name="linkedin"/></a><a className="social-icon" href="#contact-form" aria-label={tr('nav.contact')}><Icon name="envelope"/></a></div></div>
           <ContactForm lang={lang} onSuccess={()=>track('contact_submit')}/>
         </div>
       </section>
     </main>
-    <footer className="site-footer"><div className="container footer-inner"><div><a href="#home" className="brand"><span className="brand-mark">D</span><span>dellyboo<span className="accent">.</span></span></a><p>{tr('footer.caption')}</p><small>© {new Date().getFullYear()} Mugisha Dear Duvet</small></div><div className="footer-links"><a href="/local-business/" onClick={()=>track('studio_open')}>Local Web Studio</a><a href="/privacy/">{tr('cookies.privacy')}</a><button className="text-link" onClick={()=>setCookieOpen(true)}>{tr('cookies.manage')}</button><a href="#home">{tr('footer.top')} ↑</a></div></div></footer>
+    <footer className="footer"><div className="section__inner footer__inner"><span>© {new Date().getFullYear()} Mugisha Dear Duvet — Software Engineer</span><div className="footer__links"><a href="/local-business/" onClick={()=>track('studio_open')}>Local Web Studio</a><a href="/privacy/">{tr('cookies.privacy')}</a><button onClick={()=>setCookieOpen(true)}>{tr('cookies.manage')}</button><a className="back-to-top" href="#home"><Icon name="arrow-up-circle"/>{tr('footer.top')}</a></div></div></footer>
     <Modal open={selected!==null} onClose={()=>setSelected(null)} label={selected?.name||tr('work.details')} closeLabel={tr('close')}>
       {selected&&<><ProjectCover project={selected}/><div className="detail-content"><p className="section-kicker">{tr('work.status.'+selected.id)}</p><h2>{selected.name}</h2><p>{tr('work.desc.'+selected.id)}</p><h3>{tr('work.contribution')}</h3><ul className="detail-list">{selected.details.map(d=><li key={d}>{d}</li>)}</ul><ul className="tag-list">{selected.stack.map(s=><li key={s}>{s}</li>)}</ul>{selected.href&&<a className="button primary" href={selected.href} {...(selected.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{tr(selected.id==='studio'?'work.demos':selected.link==='View source'?'work.source':'work.website')}</a>}</div></>}
     </Modal>
     <Modal open={hobby!==null} onClose={()=>setHobby(null)} label={hobby?.title||tr('nav.hobbies')} closeLabel={tr('close')}>{hobby&&<div className="detail-content hobby-detail">{hobby.image_url&&<img src={hobby.image_url} alt={hobby.title} loading="lazy"/>}<h2>{hobby.title}</h2><p>{hobby.description}</p></div>}</Modal>
     {cookieOpen&&ready&&<aside className="cookie-banner" aria-label={tr('cookies.title')}><div className="cookie-copy"><p className="section-kicker">{tr('cookies.title')}</p><p>{tr('cookies.desc')}</p><a href="/privacy/">{tr('cookies.privacy')}</a></div><div className="cookie-actions"><button className="button secondary" onClick={()=>chooseConsent('essential')}>{tr('cookies.essential')}</button><button className="button primary" onClick={()=>chooseConsent('analytics')}>{tr('cookies.accept')}</button></div></aside>}
     <ChatAssistant lang={chatLang} onLang={setChatLang} cookieOpen={cookieOpen}/>
-  </>;
+  </div>;
 }
 
 function ContactForm({lang,onSuccess}:{lang:Lang;onSuccess:()=>void}){
   const tr=(key:string)=>t(lang,key);
   const [name,setName]=useState(''),[email,setEmail]=useState(''),[topic,setTopic]=useState<string>('other'),[message,setMessage]=useState(''),[site,setSite]=useState('');
-  const [status,setStatus]=useState<'idle'|'sending'|'saved'|'failed'|'invalid'>('idle');
+  const [status,setStatus]=useState<'idle'|'sending'|'saved'|'pending'|'failed'|'invalid'>('idle');
   const [sendResult,setSendResult]=useState<string>('');
   const submitting=useRef(false);
   const request=useRef<{id:string;signature:string}|null>(null);
-  const mailHref='mailto:'+EMAIL+'?subject='+encodeURIComponent('Portfolio inquiry: '+topic)+'&body='+encodeURIComponent(message+'\n\n'+name+' ('+email+')');
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();if(submitting.current)return;
     if(site){setStatus('failed');return;}
@@ -205,19 +220,20 @@ function ContactForm({lang,onSuccess}:{lang:Lang;onSuccess:()=>void}){
     submitting.current=true;setStatus('sending');setSendResult('');
     try{
       const result=await submitInquiry(data);
-      if(result.stored||result.emailed){setStatus('saved');setSendResult(result.stored?'stored':'email');setName('');setEmail('');setTopic('other');setMessage('');request.current=null;onSuccess();}
+      if(result.stored&&result.emailed){setStatus('saved');setSendResult('stored-and-email-accepted');setName('');setEmail('');setTopic('other');setMessage('');request.current=null;onSuccess();}
+      else if(result.stored){setStatus('pending');setSendResult('stored-email-unconfirmed');}
       else setStatus('failed');
     }catch{setStatus('failed');}finally{submitting.current=false;}
   }
-  return <form className="contact-form" onSubmit={submit} aria-label={tr('nav.contact')} noValidate>
-    <div className="form-row"><label>{tr('contact.form.name')}<input autoComplete="name" required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder={tr('contact.form.name_ph')}/></label><label>{tr('contact.form.email')}<input autoComplete="email" type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder={tr('contact.form.email_ph')}/></label></div>
-    <label>{tr('contact.topic')}<select value={topic} onChange={e=>setTopic(e.target.value)}>{topicKeys.map(k=><option key={k} value={k}>{tr('contact.topic.'+k)}</option>)}</select></label>
-    <label>{tr('contact.form.message')}<textarea required minLength={10} maxLength={3000} rows={6} value={message} onChange={e=>setMessage(e.target.value)} placeholder={tr('contact.form.message_ph')}/></label>
+  return <form id="contact-form" className="contact-form" onSubmit={submit} aria-label={tr('nav.contact')} noValidate>
+    <div className="form-row"><label>{tr('contact.form.name')}<input autoComplete="name" required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder={tr('contact.form.name_ph')}/></label></div><div className="form-row"><label>{tr('contact.form.email')}<input autoComplete="email" type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder={tr('contact.form.email_ph')}/></label></div>
+    <div className="form-row"><label>{tr('contact.topic')}<select value={topic} onChange={e=>setTopic(e.target.value)}>{topicKeys.map(k=><option key={k} value={k}>{tr('contact.topic.'+k)}</option>)}</select></label></div>
+    <div className="form-row"><label>{tr('contact.form.message')}<textarea required minLength={10} maxLength={3000} rows={6} value={message} onChange={e=>setMessage(e.target.value)} placeholder={tr('contact.form.message_ph')}/></label></div>
     <div className="form-honeypot" aria-hidden="true"><label>Website<input value={site} onChange={e=>setSite(e.target.value)} tabIndex={-1} autoComplete="off"/></label></div>
     <p className="form-notice">{tr('contact.notice')} <a href="/privacy/">{tr('cookies.privacy')}</a></p>
-    <button type="submit" className="button primary submit-button" disabled={status==='sending'}>{status==='sending'?tr('contact.form.sending'):tr('contact.form.submit')}<span aria-hidden="true">↗</span></button>
-    {(status==='saved'||status==='failed'||status==='invalid')&&<p className={'form-result '+status} role="status" data-delivery={sendResult}>{tr(status==='saved'?'contact.saved':status==='invalid'?'contact.invalid':'contact.failed')}</p>}
-    <div className="email-fallback"><a href={mailHref}>{tr('contact.email')}</a>{status==='failed'&&<small>{tr('contact.emailOnly')}</small>}</div>
+    <button type="submit" className="btn btn--primary btn--full submit-button" disabled={status==='sending'}>{status==='sending'?tr('contact.form.sending'):tr('contact.form.submit')}<Icon name="send"/></button>
+    {(status==='saved'||status==='pending'||status==='failed'||status==='invalid')&&<p className={'form-result '+status} role="status" data-delivery={sendResult}>{tr(status==='saved'?'contact.saved':status==='pending'?'contact.savedNoEmail':status==='invalid'?'contact.invalid':'contact.failed')}</p>}
+    <div className="email-fallback"><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">{tr('contact.alternative')}</a></div>
   </form>;
 }
 
@@ -256,6 +272,6 @@ function ChatAssistant({lang,onLang,cookieOpen}:{lang:Lang;onLang:(l:Lang)=>void
       <form className="chat-input" onSubmit={e=>{e.preventDefault();send(input);}}><button type="button" className="icon-button" aria-label={tr(listening?'boxa.mic_stop':'boxa.mic_start')} title={micAvailable?'Optional browser speech recognition; audio may be processed by your browser provider.':tr('boxa.voice_unsupported')} disabled={!micAvailable} aria-pressed={listening} onClick={startMic}>{listening?'■':'🎙'}</button><input ref={textInput} value={input} maxLength={500} onChange={e=>setInput(e.target.value)} aria-label={tr('boxa.placeholder')} placeholder={listening?tr('boxa.listening'):tr('boxa.placeholder')}/><button type="submit" className="chat-send" disabled={!input.trim()} aria-label={tr('boxa.send')}>↗</button></form>
       <p className="chat-note">{tr('chat.disclaimer')}</p>
     </section>}
-    <button ref={launcher} className="chat-launcher" aria-label={tr('chat.title')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="chat-launch-mark">{open?'×':'B'}</span><span>{open?tr('close'):'BOXA'}</span></button>
+    <button ref={launcher} className="chat-launcher" aria-label={tr('chat.title')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="chat-launch-mark"><Icon name={open?'x-lg':'chat-dots-fill'}/></span><span>{open?tr('close'):'BOXA'}</span></button>
   </div>;
 }

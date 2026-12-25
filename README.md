@@ -1,5 +1,5 @@
 # Dellyboo Portfolio — Next.js
-The portfolio is a static Next.js App Router application, optimized for GitHub Pages. BOXA-inspired navy, teal and amber styling is retained, with responsive sections, project details, an accessible contact form, multilingual controls, the local studio and a rule-based BOXA FAQ assistant.
+The portfolio is a static Next.js App Router application, optimized for GitHub Pages. The original Dellyboo design (round portrait, gradient text, animated background, original typography and section order) is retained, with responsive sections, project details, an accessible contact form, multilingual controls, the local studio and a rule-based BOXA FAQ assistant.
 
 ## Develop locally
 Use Node.js 22.13+ (Node 24 recommended).
@@ -35,11 +35,11 @@ The site uses the **BOXA Cloud** project (owner approved, no new paid project). 
 - `portfolio_analytics_intake`: accepts only allowlisted opt-in event+locale values, aggregates them, and discards the raw row.
 - `portfolio_analytics_daily`: private daily counts; owner-side SELECT only.
 
-The reviewed SQL is in `supabase/portfolio_schema.sql`. It was applied once to the existing project, so don't run it again there. New browser connections use a publishable key, never a service-role key. The public client config is intentionally present in `lib/supabase-public.ts`; overrides can be provided in `.env.local`. EmailJS retains the original public identifiers, with a direct email fallback.
+The reviewed SQL is in `supabase/portfolio_schema.sql`. It was applied once to the existing project, so don't run it again there. New browser connections use a publishable key, never a service-role key. The public client config is intentionally present in `lib/supabase-public.ts`; overrides can be provided in `.env.local`. EmailJS retains the original public identifiers. The existing template was verified with a live submission delivered to the owner’s confirmed primary email. The form first stores the contact in Supabase and then requests notification; a failed email notification retains the input and permits an idempotent retry. A LinkedIn fallback is available; the owner’s inbox address remains in the email provider template, not the public site. Email provider acceptance is not a guarantee of inbox delivery; monitor Gmail spam and the Supabase message table.
  
-## Existing Firebase records
-Firebase is no longer used by the application. The three publicly visible fallback hobby cards were preserved in Supabase. Historical private Firestore contact records cannot be imported without an authorized export. Do not delete the Firebase project. If you obtain a JSON export containing arrays or Firestore REST documents, the offline `scripts/prepare-firestore-import.mjs` utility prepares idempotent SQL for review. Backup and review original records; import via an authenticated database owner only. Do not commit exports or private import files.
-
+## Firebase disconnected
+The application has no Firebase dependencies, SDK imports, or credentials. The owner confirmed there are no historical records needing migration. The three original public sample hobbies were seeded in Supabase. The old Firebase project itself was left untouched.
+ 
 ## Privacy
 Essential cookies remember consent and language for 180 days. Analytics are off by default and anonymous daily counts are recorded only after opt-in. Cookie settings can be changed in the footer. Contact messages and chats are never used for tracking. The FAQ assistant does not use or claim to be a remote LLM, and its messages are not stored; optional speech features use browser APIs.
 

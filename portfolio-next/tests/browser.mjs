@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const out=path.resolve('out');
-const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json','.xml':'application/xml'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json','.xml':'application/xml','.woff2':'font/woff2','.woff':'font/woff'};
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
-let eventCount=0,contactCount=0,failSubmission=false;
+let eventCount=0,contactCount=0,failSubmission=false,failEmail=false; const savedIDs=new Set();
 const context=await browser.newContext({viewport:{width:1440,height:900}});
 const pages=[];
 const errors=[];
@@ -28,10 +28,10 @@ await context.route('**/rest/v1/portfolio_*',async route=>{
   if(route.request().method()==='OPTIONS')return route.fulfill({status:200,headers});
   if(url.includes('portfolio_hobbies'))return route.fulfill({status:200,headers,body:JSON.stringify([{id:'test-hobby',title:'Photography',description:'QA data from the mocked database.',image_url:null,icon:'camera',sort_order:1}])});
   if(url.includes('portfolio_analytics_intake')){eventCount++;return route.fulfill({status:201,headers,body:''});}
-  if(url.includes('portfolio_messages')){contactCount++;return route.fulfill({status:failSubmission?503:201,headers,body:failSubmission?JSON.stringify({message:'Unavailable'}):''});}
+  if(url.includes('portfolio_messages')){contactCount++;const id=route.request().postDataJSON().request_id;if(failSubmission)return route.fulfill({status:503,headers,body:JSON.stringify({message:'Unavailable'})});if(savedIDs.has(id))return route.fulfill({status:409,headers,body:JSON.stringify({code:'23505',message:'Duplicate request ID'})});savedIDs.add(id);return route.fulfill({status:201,headers,body:''});}
   return route.abort();
 });
-await context.route('https://api.emailjs.com/**',route=>route.fulfill({status:failSubmission?503:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},body:failSubmission?'Unavailable':'OK'}));
+await context.route('https://api.emailjs.com/**',route=>route.fulfill({status:(failSubmission||failEmail)?503:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},body:(failSubmission||failEmail)?'Unavailable':'OK'}));
 async function makePage(){const p=await context.newPage();pages.push(p);p.on('pageerror',e=>errors.push(e.message));return p;}
 try{
   const page=await makePage();await page.goto(base+'/#home');await page.getByText('Your privacy choices').waitFor();
@@ -59,6 +59,11 @@ try{
   failSubmission=true;
   await form.getByLabel('Name',{exact:true}).fill('QA Offline');await form.getByLabel('Email',{exact:true}).fill('qa@example.invalid');await form.getByLabel('Project details',{exact:true}).fill('This message must stay in the form after an error.');
   await form.getByRole('button',{name:'Send message',exact:false}).click();await form.getByText('I couldn’t confirm delivery.',{exact:false}).waitFor();assert.equal(await form.getByLabel('Name',{exact:true}).inputValue(),'QA Offline');failSubmission=false;
+  failEmail=true;
+  await form.getByRole('button',{name:'Send message',exact:false}).click();await form.getByText('Your message was saved securely, but the email notification could not be confirmed.',{exact:false}).waitFor();
+  assert.equal(await form.getByLabel('Name',{exact:true}).inputValue(),'QA Offline');const savedCount=savedIDs.size;
+  failEmail=false;
+  await form.getByRole('button',{name:'Send message',exact:false}).click();await form.getByText('Your inquiry has been received. Thank you!').waitFor();assert.equal(savedIDs.size,savedCount,'Retry did not create another DB row');
   // Every supported language and each representative width must fit without horizontal overflow.
   for(const lang of ['en','fr','ja','sw','rn']){
     await page.locator('.language-control select').selectOption(lang);
