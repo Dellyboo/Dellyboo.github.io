@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';import {chromium} from 'playwright';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),base='http://studio.test',mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),base='https://studio.test',mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
 const errors=[], failures=[];let checked=0,dbCalls=0,emailCalls=0;
 const context=await browser.newContext({viewport:{width:390,height:760},locale:'ja-JP',isMobile:true,hasTouch:true,reducedMotion:'reduce'});
