@@ -72,10 +72,10 @@ try{
       await page.locator('.language-control select').selectOption(lang);
       await page.waitForTimeout(50);
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
-      for(const width of [320,375,768,1024,1280,1440]){
+      for(const width of [320,375,768,1024,1100,1280,1440]){
         await page.setViewportSize({width,height:900});await page.waitForTimeout(30);
-        const m=await page.evaluate(()=>{const toggle=document.querySelector('.theme-toggle').getBoundingClientRect();const nav=document.querySelector('.navbar__right').getBoundingClientRect();return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,toggleRight:toggle.right,toggleLeft:toggle.left,navRight:nav.right};});
-        assert.ok(m.scroll<=m.viewport+1&&m.toggleLeft>=0&&m.toggleRight<=m.viewport+1&&m.navRight<=m.viewport+1,theme+' '+lang+' layout overflows at '+width+': '+JSON.stringify(m));
+        const m=await page.evaluate(()=>{const toggle=document.querySelector('.theme-toggle').getBoundingClientRect();const nav=document.querySelector('.navbar__right').getBoundingClientRect();const content=[...document.querySelectorAll('.hero__title,.project-card,.project-card__body,.panel,.service-card,.nav-links')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,toggleRight:toggle.right,toggleLeft:toggle.left,navRight:nav.right,contentRight:Math.max(...content.map(r=>r.right)),contentLeft:Math.min(...content.map(r=>r.left))};});
+        assert.ok(m.scroll<=m.viewport+1&&m.toggleLeft>=0&&m.toggleRight<=m.viewport+1&&m.navRight<=m.viewport+1&&m.contentRight<=m.viewport+1&&m.contentLeft>=-1,theme+' '+lang+' layout overflows at '+width+': '+JSON.stringify(m));
       }
     }
   }
@@ -88,8 +88,8 @@ try{
     for (const theme of ['light','dark']){
       if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('.theme-toggle').click();
       await page.goto(base+'/#home');await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-      await page.screenshot({path:'/tmp/dellyboo-theme-'+theme+'-'+label+'.png'});
-      if(label==='desktop'){await page.locator('#projects').scrollIntoViewIfNeeded();await page.screenshot({path:'/tmp/dellyboo-projects-'+theme+'.png'});}
+      await page.waitForTimeout(750);await page.screenshot({path:'/tmp/dellyboo-theme-'+theme+'-'+label+'.png'});
+      if(label==='desktop'){await page.evaluate(()=>window.scrollTo({top:document.querySelector('#projects').offsetTop-76,behavior:'instant'}));await page.waitForTimeout(650);await page.screenshot({path:'/tmp/dellyboo-projects-'+theme+'.png'});}
     }
   }
   await page.locator('.theme-toggle').click();
@@ -107,5 +107,5 @@ try{
   await page.goto(base+'/local-business/');await page.getByRole('button',{name:'Switch to Japanese'}).click();assert.match(await page.locator('h1').innerText(),/見つけやすく/);await page.getByRole('button',{name:'Switch to English'}).click();await page.getByRole('button',{name:'Generate inquiry preview'}).click();assert.match(await page.getByRole('status').innerText(),/¥39,000/);
   for(const demo of ['harbor-spice','iron-line']){await page.goto(base+'/local-business/'+demo+'/');assert.ok(await page.locator('h1').isVisible());for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});const m=await page.evaluate(()=>({screen:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.screen+1,demo+' horizontal overflow '+width);}}
   assert.deepEqual(errors,[],'No uncaught browser errors');
-  console.log('PASS: 60 theme/language/viewport combinations, persistent theme across reloads and pages, project filters and modal, chat, consent accept/reject/revoke, mocked contact success/error, mobile navigation, privacy page, studio preview and both live demo layouts.');
+  console.log('PASS: 70 theme/language/viewport combinations, persistent theme across reloads and pages, project filters and modal, chat, consent accept/reject/revoke, mocked contact success/error, mobile navigation, privacy page, studio preview and both live demo layouts.');
 }finally{for(const page of pages)await page.close();await context.close();await browser.close();server.close();}

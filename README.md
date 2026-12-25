@@ -1,5 +1,5 @@
 # Dellyboo Portfolio — Next.js
-The portfolio is a static Next.js App Router application, optimized for GitHub Pages. The original Dellyboo design (round portrait, gradient text, animated background, original typography and section order) is retained, with responsive sections, project details, an accessible contact form, multilingual controls, the local studio and a rule-based BOXA FAQ assistant.
+The portfolio is a static Next.js App Router application, optimized for GitHub Pages. The Dellyboo identity retains the round portrait and code-mark logo, with a restrained editorial layout, warm ivory and emerald palettes, featured projects immediately after the hero, compact navigation and reduced-motion-aware entrance animations. The responsive site includes project details, an accessible contact form, multilingual controls, the local studio and a rule-based BOXA FAQ assistant.
 
 ## Develop locally
 Use Node.js 22.13+ (Node 24 recommended).
@@ -41,7 +41,7 @@ The reviewed SQL is in `supabase/portfolio_schema.sql`. It was applied once to t
 The application has no Firebase dependencies, SDK imports, or credentials. The owner confirmed there are no historical records needing migration. The three original public sample hobbies were seeded in Supabase. The old Firebase project itself was left untouched.
  
 ## Privacy
-Essential cookies remember consent, language and light/dark appearance for 180 days. The original navy theme is the default. The sun/moon button changes the theme before the next paint on every Next.js portfolio page. The two separate fictional business demos intentionally retain their own showcase themes. Analytics are off by default and anonymous daily counts are recorded only after opt-in. Cookie settings can be changed in the footer. Contact messages and chats are never used for tracking. The FAQ assistant does not use or claim to be a remote LLM, and its messages are not stored; optional speech features use browser APIs.
+Essential cookies remember consent, language and light/dark appearance for 180 days. The dark emerald theme is the default. The sun/moon button changes the theme before the next paint on every Next.js portfolio page. The two separate fictional business demos intentionally retain their own showcase themes. Analytics are off by default and anonymous daily counts are recorded only after opt-in. Cookie settings can be changed in the footer. Contact messages and chats are never used for tracking. The FAQ assistant does not use or claim to be a remote LLM, and its messages are not stored; optional speech features use browser APIs.
 
 ## Content
 Project data is maintained in `lib/content.ts`; interface translations in `lib/i18n.ts` and `lib/base-translations.ts`. Project summaries are translated into five languages; technical case-study details, existing hobbies and experience descriptions remain English for now. The two local-business demo sites retain their distinct original fictional branding and bilingual interactions.
