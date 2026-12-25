@@ -2,7 +2,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import type { Metadata } from 'next';
 export const metadata:Metadata={title:'Privacy & cookie notice',description:'Learn how this portfolio handles contact inquiries, preferences and optional analytics.',alternates:{canonical:'/privacy/'}};
 export default function Privacy(){return <main className="simple-page">
-  <div className="simple-top"><a className="brand" href="/"><span className="sub-brand-mark">&lt;/&gt;</span>dellyboo</a><ThemeToggle/></div>
+  <div className="simple-top"><a className="brand" href="/"><img className="dellyboo-mark" src="/favicon.svg?v=3" width="36" height="36" alt=""/>dellyboo</a><ThemeToggle/></div>
   <h1>Privacy & cookie notice</h1>
   <p>This portfolio is operated by Mugisha Dear Duvet. Its purpose is to showcase professional work and make it easy to get in touch.</p>
   <h2>Cookies and preferences</h2>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { type:'website', url:'/', siteName:'Dellyboo', title:'Mugisha Dear Duvet | Software Engineer & AIoT Developer', description:'Building reliable digital products for real-world challenges.', images: [{url:'/assets/avatar.webp',width:1024,height:1024,alt:'Mugisha Dear Duvet'}] },
   twitter: { card:'summary', title:'Mugisha Dear Duvet | Software Engineer', images:['/assets/avatar.webp'] },
-  icons: { icon:'/favicon.svg' },
+  icons: { icon:'/favicon.svg?v=3' },
   robots: { index:true, follow:true }
 };
 export const viewport: Viewport = { width:'device-width', initialScale:1, themeColor:'#081322' };

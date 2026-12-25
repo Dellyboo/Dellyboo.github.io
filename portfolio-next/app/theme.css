@@ -326,3 +326,104 @@ html:has(.classic){scroll-padding-top:88px}
 @media(max-width:580px){.classic .language-control--icon{width:42px;height:42px;min-height:42px;flex-basis:42px}}
 @media(max-width:350px){.classic .language-control--icon{width:40px;height:40px;min-height:40px;flex-basis:40px}}
 @media(prefers-reduced-motion:reduce){.classic .language-control--icon{transition:none}}
+
+/* Dellyboo brand refresh, icon + locale, and editorial hero carousel. */
+.dellyboo-mark{display:block;flex:0 0 auto;width:36px;height:36px;border-radius:9px}
+.classic .brand{gap:8px}
+.classic .brand__text{letter-spacing:-.05em}
+.classic .language-control--icon{display:flex;justify-content:center;align-items:center;gap:6px;width:68px;flex-basis:68px;border-radius:999px;font-size:1.12rem}
+.classic .language-code{font:700 .77rem/1 var(--font-body);letter-spacing:.025em}
+.classic .hero{padding:calc(var(--nav-h) + 57px) 28px 36px}
+.classic .hero__inner{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:clamp(30px,6vw,84px);align-items:center;text-align:left}
+.classic .hero__copy{animation:hero-slide-in .65s cubic-bezier(.22,.75,.25,1) both}
+@keyframes hero-slide-in{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}
+.classic .hero__title{font-size:clamp(2.75rem,4.55vw,4.7rem);margin:0 0 20px;line-height:1.08;letter-spacing:-.06em;text-wrap:balance}
+.classic .hero__title .grad-text{color:var(--text)}
+.classic .hero__role,.classic .hero__desc{margin-left:0;margin-right:0}
+.classic .hero__desc{max-width:540px}
+.classic .hero__actions{justify-content:flex-start}
+.classic .eyebrow{margin-left:0}
+.classic .hero-showcase{min-width:0;width:100%;animation:showcase-arrive .7s .06s cubic-bezier(.22,.75,.25,1) both}
+@keyframes showcase-arrive{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.classic .showcase-viewport{overflow:hidden;border:1px solid var(--border);border-radius:25px;background:var(--card);box-shadow:0 16px 48px #0a33251a;touch-action:pan-y}
+.classic .showcase-track{display:flex;transition:transform .62s cubic-bezier(.22,.75,.25,1)}
+.classic .showcase-slide{min-width:100%;width:100%;flex:0 0 100%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:400px}
+.classic .showcase-profile{position:relative;background:radial-gradient(ellipse at 20% 0%,#e5bd7730,transparent 57%),linear-gradient(135deg,var(--subtle),var(--hero-bg))}
+.classic .showcase-portrait{display:grid;place-items:center;flex:1;padding:22px;min-height:0}
+.classic .showcase-portrait .hero__photo{width:clamp(175px,24vw,278px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid var(--card);outline:2px solid var(--cyan);outline-offset:5px;box-shadow:0 12px 38px #0002}
+.classic .showcase-caption{padding:18px 23px 22px;display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--border);background:var(--card);text-align:left}
+.classic .showcase-caption span{font:600 .77rem/1.4 var(--font-body);color:var(--cyan)}
+.classic .showcase-caption strong{font:700 clamp(1.35rem,2.5vw,1.85rem)/1.2 var(--font-display);color:var(--text);letter-spacing:-.04em}
+.classic .showcase-project .showcase-art{flex:1;display:flex;min-height:0}
+.classic .showcase-project .project-cover{flex:1;width:100%;height:auto;min-height:285px;border:0}
+.classic .showcase-project .cover-caption,.classic .showcase-project .cover-bottom{display:none}
+.classic .showcase-project .mobility-visual{right:10%;width:80%}
+.classic .showcase-project .gas-visual{right:14%;width:72%;top:15%;height:72%}
+.classic .showcase-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:13px 0 0}
+.classic .showcase-arrow{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--text);transition:color .2s,border-color .2s}
+.classic .showcase-arrow:hover{border-color:var(--cyan);color:var(--cyan)}
+.classic .showcase-dots{display:flex;align-items:center;gap:5px}
+.classic .showcase-dots button{display:grid;place-items:center;width:30px;height:38px;padding:0;border-radius:12px}
+.classic .showcase-dots button span{width:7px;height:7px;border-radius:99px;background:var(--text-dim);opacity:.5;transition:width .24s,background .24s,opacity .24s}
+.classic .showcase-dots button[aria-current] span{width:23px;background:var(--cyan);opacity:1}
+.classic .scroll-cue{margin-top:23px}
+@media(max-width:900px){
+ .classic .hero__inner{grid-template-columns:minmax(0,1fr);max-width:680px;gap:33px;text-align:center}
+ .classic .hero__title{font-size:clamp(2.55rem,7.1vw,4rem)}
+ .classic .hero__role,.classic .hero__desc,.classic .eyebrow{margin-inline:auto}
+ .classic .hero__actions{justify-content:center}
+ .classic .hero-showcase{max-width:450px;margin-inline:auto}
+ .classic .showcase-slide{min-height:335px}
+ .classic .showcase-portrait .hero__photo{width:214px}
+ .classic .showcase-project .project-cover{min-height:230px}
+}
+@media(max-width:580px){
+ .classic .dellyboo-mark{width:30px;height:30px}
+ .classic .brand{gap:6px}
+ .classic .language-control--icon{width:61px;flex-basis:61px;gap:4px;font-size:1rem}
+ .classic .language-code{font-size:.72rem}
+ .classic .hero{padding:calc(var(--nav-h) + 33px) 17px 28px}
+ .classic .hero__inner{gap:25px}
+ .classic .hero__title{font-size:clamp(2.08rem,8.9vw,3.1rem);margin-bottom:14px}
+ .classic .showcase-slide{min-height:264px}
+ .classic .showcase-viewport{border-radius:19px}
+ .classic .showcase-portrait{padding:18px}
+ .classic .showcase-portrait .hero__photo{width:164px}
+ .classic .showcase-caption{padding:14px 17px}
+ .classic .showcase-project .project-cover{min-height:198px}
+ .classic .showcase-controls{margin-top:8px}
+}
+@media(max-width:350px){.classic .dellyboo-mark{width:27px;height:27px}.classic .language-control--icon{width:57px;flex-basis:57px}.classic .brand{gap:4px}}
+@media(prefers-reduced-motion:reduce){.classic .hero__copy,.classic .hero-showcase{animation:none!important}.classic .showcase-track{transition:none!important}}
+
+/* Simple BOXA conversation: aligned left, calm surfaces, compact controls. */
+.classic .chat-root{left:24px;right:auto;bottom:24px;justify-items:start;gap:10px}
+.classic .chat-launcher,:root[data-theme=light] .classic .chat-launcher{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-width:116px;height:52px;min-height:52px;padding:7px 14px 7px 8px;background:var(--card);border:1px solid var(--border);border-radius:999px;color:var(--text);box-shadow:0 5px 22px #0002;font:700 .87rem/1 var(--font-body)}
+.classic .chat-launcher:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.classic .chat-launch-mark,:root[data-theme=light] .classic .chat-launch-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#087649;color:white;font:800 1.25rem/1 var(--font-display);letter-spacing:-.07em}
+.classic .chat-launcher>span:last-of-type{display:inline}
+.classic .chat-launch-chevron{font-size:.73rem;color:var(--text-dim)}
+.classic .chat-panel,:root[data-theme=light] .classic .chat-panel{width:min(410px,calc(100vw - 32px));height:min(545px,calc(100dvh - 102px));min-height:0;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 12px 50px #0003;animation:chat-appear .23s ease both}
+@keyframes chat-appear{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.classic .chat-header,:root[data-theme=light] .classic .chat-header{background:var(--card);color:var(--text);border-bottom:1px solid var(--border);padding:14px 15px;gap:10px}
+.classic .chat-mark,:root[data-theme=light] .classic .chat-mark{background:#087649;color:#fff;border-radius:50%;width:36px;height:36px;font:800 1.3rem/1 var(--font-display)}
+.classic .chat-header strong{font-size:1rem;letter-spacing:.015em}
+.classic .chat-header>div>span,:root[data-theme=light] .classic .chat-header>div>span{font-size:.73rem;color:var(--text-dim)}
+.classic .chat-tools{border:0;padding:5px 14px;gap:7px}
+.classic .chat-tools select,:root[data-theme=light] .classic .chat-tools select{border-color:var(--border);background:var(--bg);color:var(--text);border-radius:999px;font-size:.72rem;min-height:32px;padding:5px 10px}
+.classic .chat-tools .icon-button,.classic .chat-header .icon-button{border:0;background:transparent;color:var(--text-dim);height:36px;width:36px;border-radius:50%}
+.classic .chat-log{padding:16px 16px 12px;gap:18px}
+.classic .chat-bubble{max-width:93%;font-size:.9rem;line-height:1.6}
+.classic .chat-bubble.assistant,:root[data-theme=light] .classic .chat-bubble.assistant{max-width:100%;align-self:flex-start;background:transparent;color:var(--text);padding:0 3px}
+.classic .chat-bubble.visitor,:root[data-theme=light] .classic .chat-bubble.visitor{background:var(--subtle);color:var(--text);border:1px solid var(--border);border-radius:16px 16px 5px 16px}
+.classic .quick-questions{padding:4px 14px 6px;border:0;gap:6px}
+.classic .quick-questions button,:root[data-theme=light] .classic .quick-questions button{border:1px solid var(--border);color:var(--text-dim);border-radius:10px;padding:7px 10px;line-height:1.25;font-size:.76rem}
+.classic .quick-questions button:hover,:root[data-theme=light] .classic .quick-questions button:hover{color:var(--cyan);background:var(--subtle)}
+.classic .chat-input{margin:5px 12px 0;padding:6px;gap:7px;border:1px solid var(--border);border-radius:20px;background:var(--bg)}
+.classic .chat-input input,:root[data-theme=light] .classic .chat-input input{border:0;background:transparent;color:var(--text);padding:9px 3px;min-width:0}
+.classic .chat-input .icon-button{background:transparent;border:0;color:var(--text-dim)}
+.classic .chat-send,:root[data-theme=light] .classic .chat-send{border-radius:50%;background:var(--cyan);color:var(--button-ink);height:38px;width:38px;flex:0 0 38px;font-size:1.18rem}
+.classic .chat-send:disabled{opacity:.4;cursor:not-allowed}
+.classic .chat-note,:root[data-theme=light] .classic .chat-note{font-size:.66rem;text-align:center;margin:0;padding:8px 12px;color:var(--text-dim)}
+@media(max-width:580px){.classic .chat-root{left:12px;right:auto;bottom:12px}.classic .chat-panel,:root[data-theme=light] .classic .chat-panel{width:min(410px,calc(100vw - 24px));height:min(545px,calc(100dvh - 84px))}}
+@media(prefers-reduced-motion:reduce){.classic .chat-panel{animation:none!important}}

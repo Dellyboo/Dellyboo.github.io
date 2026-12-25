@@ -38,6 +38,19 @@ try{
   assert.equal(eventCount,0,'No analytics before consent');
   await page.getByRole('button',{name:'Essential only',exact:true}).click();await page.waitForTimeout(150);
   assert.equal(eventCount,0,'No analytics after essential-only choice');
+  assert.equal(await page.locator('.language-code').innerText(),'EN');
+  assert.equal(await page.locator('.navbar .dellyboo-mark').count(),1);
+  assert.equal(await page.locator('.showcase-slide[aria-hidden="false"]').count(),1);
+  await page.getByRole('button',{name:'Next slide',exact:true}).click();
+  assert.match(await page.locator('.showcase-slide[aria-hidden="false"]').innerText(),/BOXA Ride/);
+  await page.getByRole('button',{name:'Next slide',exact:true}).click();
+  assert.match(await page.locator('.showcase-slide[aria-hidden="false"]').innerText(),/SmartGas Energy/);
+  await page.getByRole('button',{name:'Next slide',exact:true}).click();
+  assert.match(await page.locator('.showcase-slide[aria-hidden="false"]').innerText(),/Dellyboo/);
+  await page.getByRole('button',{name:'Previous slide',exact:true}).click();
+  assert.match(await page.locator('.showcase-slide[aria-hidden="false"]').innerText(),/SmartGas Energy/);
+  await page.getByRole('button',{name:'Slide 1',exact:true}).click();
+
   assert.equal(await page.locator('.project-card').count(),8);
   await page.getByRole('button',{name:'AIoT',exact:true}).click();assert.equal(await page.locator('.project-card').count(),1);
   await page.getByRole('button',{name:'SmartGas Energy: Project details',exact:true}).click();
@@ -45,6 +58,8 @@ try{
   await page.keyboard.press('Escape');assert.equal(await page.locator('dialog[open]').count(),0);
   await page.getByRole('button',{name:'All projects',exact:true}).click();assert.equal(await page.locator('.project-card').count(),8);
   await page.getByRole('button',{name:'BOXA Assistant',exact:true}).click();
+  assert.equal(await page.locator('.chat-launch-mark').innerText(),'B');
+  const chatBounds=await page.locator('.chat-panel').boundingBox();assert.ok(chatBounds.x<40,'Chat panel opens at bottom left');
   await page.getByRole('button',{name:'Projects',exact:true}).click();await page.locator('.chat-bubble.assistant').last().waitFor();assert.match(await page.locator('.chat-log').innerText(),/BOXA Ride/);
   await page.locator('.chat-header').getByRole('button',{name:'Close'}).click();
   await page.getByRole('button',{name:'Cookie settings',exact:true}).click();await page.getByRole('button',{name:'Allow analytics',exact:true}).click();
@@ -71,7 +86,7 @@ try{
     for(const lang of ['en','fr','ja','sw','rn']){
       await page.locator('.language-control select').selectOption(lang);
       await page.waitForTimeout(50);
-      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);assert.equal(await page.locator('.language-code').innerText(),lang.toUpperCase());
       for(const width of [320,375,768,1024,1100,1280,1440]){
         await page.setViewportSize({width,height:900});await page.waitForTimeout(30);
         const m=await page.evaluate(()=>{const toggle=document.querySelector('.theme-toggle').getBoundingClientRect();const nav=document.querySelector('.navbar__right').getBoundingClientRect();const content=[...document.querySelectorAll('.hero__title,.project-card,.project-card__body,.panel,.service-card,.nav-links')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,toggleRight:toggle.right,toggleLeft:toggle.left,navRight:nav.right,contentRight:Math.max(...content.map(r=>r.right)),contentLeft:Math.min(...content.map(r=>r.left))};});
@@ -99,6 +114,10 @@ try{
   await page.goto(base+'/#home');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('.language-control select').selectOption('en');
   await page.setViewportSize({width:390,height:844});await page.goto(base+'/#home');
+  await page.getByRole('button',{name:'BOXA Assistant',exact:true}).click();
+  const mobilePanel=await page.locator('.chat-panel').boundingBox();assert.ok(mobilePanel.x>=0&&mobilePanel.x+mobilePanel.width<=390&&mobilePanel.y>=0,'Mobile chat fits viewport');
+  await page.waitForTimeout(350);await page.screenshot({path:'/tmp/dellyboo-boxa-chat-mobile.png'});
+  await page.locator('.chat-header').getByRole('button',{name:'Close'}).click();
   await page.getByRole('button',{name:'Menu',exact:true}).click();assert.ok(await page.locator('#mobile-navigation').isVisible());
   await page.locator('#mobile-navigation').getByRole('link',{name:'Contact',exact:true}).click();assert.equal(await page.locator('#mobile-navigation').isVisible(),false);
   await page.goto(base+'/#home');await page.waitForTimeout(150);await page.screenshot({path:'/tmp/dellyboo-mobile.png',fullPage:false});
