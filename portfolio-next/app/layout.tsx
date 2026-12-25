@@ -1,0 +1,18 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://dellyboo.github.io'),
+  title: { default: 'Mugisha Dear Duvet | Software Engineer & AIoT Developer', template: '%s | Mugisha Dear Duvet' },
+  description: 'Software engineer and AIoT researcher based in Kobe, Japan. Explore BOXA Ride, clean-energy IoT research, web applications and digital product development.',
+  applicationName: 'Dellyboo Portfolio',
+  alternates: { canonical: '/' },
+  openGraph: { type:'website', url:'/', siteName:'Dellyboo', title:'Mugisha Dear Duvet | Software Engineer & AIoT Developer', description:'Building reliable digital products for real-world challenges.', images: [{url:'/assets/avatar.webp',width:1024,height:1024,alt:'Mugisha Dear Duvet'}] },
+  twitter: { card:'summary', title:'Mugisha Dear Duvet | Software Engineer', images:['/assets/avatar.webp'] },
+  icons: { icon:'/favicon.svg' },
+  robots: { index:true, follow:true }
+};
+export const viewport: Viewport = { width:'device-width', initialScale:1, themeColor:'#081322' };
+export default function RootLayout({children}: Readonly<{children:React.ReactNode}>) {
+  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
+}
