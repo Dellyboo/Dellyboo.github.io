@@ -36,6 +36,43 @@ function ProjectCover({project}:{project:Project}){
     <div className="cover-bottom"><span>{project.stack.slice(0,3).join(' · ')}</span><span>↗</span></div>
   </div>;
 }
+const slideControls: Record<Lang,[string,string,string,string]> = {
+  en:['Featured showcase','Previous slide','Next slide','Slide'],
+  fr:['À la une','Diapositive précédente','Diapositive suivante','Diapositive'],
+  ja:['注目の紹介','前のスライド','次のスライド','スライド'],
+  sw:['Maonyesho yaliyochaguliwa','Slaidi iliyotangulia','Slaidi inayofuata','Slaidi'],
+  rn:['Ivyerekanwa vyatoranijwe','Igice ca mbere','Igice gikurikira','Igice'],
+};
+function HeroShowcase({lang}:{lang:Lang}){
+  const [slide,setSlide]=useState(0);
+  const touch=useRef<{x:number;y:number}|null>(null);
+  const featured=projects.filter(p=>p.featured);
+  const total=1+featured.length;
+  const [region,previous,next,slideLabel]=slideControls[lang];
+  const move=(step:number)=>setSlide(i=>(i+step+total)%total);
+  return <div className="hero-showcase" role="region" aria-label={region}
+    onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}else if(e.key==='ArrowRight'){e.preventDefault();move(1);}}}>
+    <div className="showcase-viewport" onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}
+      onTouchEnd={e=>{if(!touch.current)return;const dx=e.changedTouches[0].clientX-touch.current.x,dy=e.changedTouches[0].clientY-touch.current.y;touch.current=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3)move(dx>0?-1:1);}}>
+      <div className="showcase-track" style={{transform:'translateX(-'+slide*100+'%)'}}>
+        <div className="showcase-slide showcase-profile" aria-hidden={slide!==0}>
+          <div className="showcase-portrait"><Image src="/assets/avatar.webp" alt="Portrait of Mugisha Dear Duvet" width={1024} height={1024} priority className="hero__photo"/></div>
+          <div className="showcase-caption"><span>{t(lang,'hero.focus')}</span><strong>Dellyboo</strong></div>
+        </div>
+        {featured.map((p,i)=><div className="showcase-slide showcase-project" key={p.id} aria-hidden={slide!==i+1}>
+          <div className="showcase-art"><ProjectCover project={p}/></div>
+          <div className="showcase-caption"><span>{p.category} · {t(lang,'work.status.'+p.id)}</span><strong>{p.name}</strong></div>
+        </div>)}
+      </div>
+    </div>
+    <div className="showcase-controls">
+      <button className="showcase-arrow" type="button" onClick={()=>move(-1)} aria-label={previous}><Icon name="arrow-left"/></button>
+      <div className="showcase-dots">{Array.from({length:total},(_,i)=><button type="button" key={i} aria-label={slideLabel+' '+(i+1)} aria-current={slide===i?'true':undefined} onClick={()=>setSlide(i)}><span/></button>)}</div>
+      <button className="showcase-arrow" type="button" onClick={()=>move(1)} aria-label={next}><Icon name="arrow-right"/></button>
+      <span className="sr-only" role="status" aria-live="polite">{slideLabel} {slide+1} / {total}</span>
+    </div>
+  </div>;
+}
 function Modal({open,onClose,children,label,closeLabel}: {open:boolean;onClose:()=>void;children:React.ReactNode;label:string;closeLabel:string}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const d=ref.current;if(!d)return;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();},[open]);
@@ -112,12 +149,12 @@ export default function Portfolio(){
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="navbar" id="navbar">
       <div className="navbar__inner">
-        <a href="#home" className="brand" aria-label="Dellyboo home" onClick={()=>setMobileOpen(false)}><span className="brand__tag">&lt;/&gt;</span><span className="brand__text">dellyboo</span></a>
+        <a href="#home" className="brand" aria-label="Dellyboo home" onClick={()=>setMobileOpen(false)}><img className="dellyboo-mark" src="/favicon.svg?v=3" width="36" height="36" alt=""/><span className="brand__text">dellyboo</span></a>
         <nav className="nav-links" aria-label="Main navigation">
           {primarySections.map(id=><a key={id} href={'#'+id} className={'nav-link'+(active===id?' active':'')} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+id)}</a>)}
         </nav>
         <div className="navbar__right">
-          <label className="language-control language-control--icon" title={tr('language')+': '+languageNames[lang]}><Icon name="globe2"/><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{languageNames[l]}</option>)}</select></label>
+          <label className="language-control language-control--icon" title={tr('language')+': '+languageNames[lang]}><Icon name="globe2"/><span className="language-code" aria-hidden="true">{lang.toUpperCase()}</span><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{languageNames[l]}</option>)}</select></label>
           <ThemeToggle lang={lang}/>
           <a className="btn btn--sm btn--primary nav-cta" href="#contact"><Icon name="rocket-takeoff"/>{tr('nav.contactMe')}</a>
           <button ref={navButton} className={'nav-toggle'+(mobileOpen?' is-open':'')} type="button" aria-label={tr('nav.menu')} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}><span/><span/><span/></button>
@@ -131,10 +168,6 @@ export default function Portfolio(){
       <section id="home" className="hero" aria-labelledby="hero-title">
         <div className="hero__blobs" aria-hidden="true"><span className="blob blob--1"/><span className="blob blob--2"/><span className="blob blob--3"/></div>
         <div className="hero__inner">
-          <div className="hero__photo-wrap">
-            <div className="hero__ring" aria-hidden="true"/>
-            <div className="hero__photo-frame"><Image src="/assets/avatar.webp" alt="Portrait of Mugisha Dear Duvet" width={1024} height={1024} priority className="hero__photo"/></div>
-          </div>
           <div className="hero__copy">
             <p className="eyebrow"><span className="eyebrow__dot"/>{tr('hero.status')}</p>
             <h1 className="hero__title" id="hero-title">{classic('hero.greeting')} <span className="grad-text">Mugisha Dear Duvet</span></h1>
@@ -142,6 +175,7 @@ export default function Portfolio(){
             <p className="hero__desc">{tr('hero.body')}</p>
             <div className="hero__actions"><a className="btn btn--primary" href="#projects"><Icon name="collection"/>{tr('hero.cta1')}</a><a className="btn btn--ghost" href="#contact"><Icon name="envelope"/>{tr('hero.cta2')}</a></div>
           </div>
+          <HeroShowcase lang={lang}/>
         </div>
         <a href="#projects" className="scroll-cue" aria-label={tr('nav.projects')}><Icon name="arrow-down"/></a>
       </section>
@@ -271,13 +305,13 @@ function ChatAssistant({lang,onLang,cookieOpen}:{lang:Lang;onLang:(l:Lang)=>void
   function startMic(){if(listening){rec.current?.stop();return;}try{const w=window as unknown as {SpeechRecognition?:new()=>SpeechRecognitionLike;webkitSpeechRecognition?:new()=>SpeechRecognitionLike};const Constructor=w.SpeechRecognition??w.webkitSpeechRecognition;if(!Constructor)return;const r=new Constructor();rec.current=r;r.lang=speechLocales[lang];r.interimResults=false;r.onresult=e=>setInput(e.results[0][0].transcript);r.onerror=()=>setListening(false);r.onend=()=>setListening(false);r.start();setListening(true);}catch{setListening(false);}}
   return <div className={'chat-root'+(cookieOpen?' chat-cookie-visible':'')}>
     {open&&<section className="chat-panel" aria-label={tr('chat.title')} onKeyDown={e=>{if(e.key==='Escape')close();}}>
-      <div className="chat-header"><span className="chat-mark">B</span><div><strong>{tr('chat.title')}</strong><span>{tr('chat.sub')}</span></div><button className="icon-button" aria-label={tr('close')} onClick={close}>×</button></div>
-      <div className="chat-tools"><label><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>onLang(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option key={l} value={l}>{languageFlags[l]} {languageNames[l]}</option>)}</select></label><button className="icon-button voice-button" aria-label={tr(voice?'boxa.speaker_on':'boxa.speaker_off')} aria-pressed={voice} disabled={!speakerAvailable} title={tr(voice?'boxa.speaker_on':'boxa.speaker_off')} onClick={()=>{setVoice(v=>!v);if(voice)window.speechSynthesis.cancel();}}>{voice?'🔊':'🔇'}</button></div>
+      <div className="chat-header"><span className="chat-mark">B</span><div><strong>BOXA</strong><span>{tr('chat.sub')}</span></div><button className="icon-button" aria-label={tr('close')} onClick={close}>×</button></div>
+      <div className="chat-tools"><label><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>onLang(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option key={l} value={l}>{languageFlags[l]} {languageNames[l]}</option>)}</select></label><button className="icon-button voice-button" aria-label={tr(voice?'boxa.speaker_on':'boxa.speaker_off')} aria-pressed={voice} disabled={!speakerAvailable} title={tr(voice?'boxa.speaker_on':'boxa.speaker_off')} onClick={()=>{setVoice(v=>!v);if(voice)window.speechSynthesis.cancel();}}><Icon name={voice?'volume-up':'volume-mute'}/></button></div>
       <div ref={log} className="chat-log" role="log" aria-live="polite"><div className="chat-bubble assistant">{tr('chat.greeting')}</div>{messages.map(m=><div className={'chat-bubble '+m.role} key={m.id}>{m.text}</div>)}</div>
       <div className="quick-questions">{(['projects','skills','experience','contact'] as const).map(k=><button key={k} onClick={()=>send(tr('chat.'+k))}>{tr('chat.'+k)}</button>)}</div>
-      <form className="chat-input" onSubmit={e=>{e.preventDefault();send(input);}}><button type="button" className="icon-button" aria-label={tr(listening?'boxa.mic_stop':'boxa.mic_start')} title={micAvailable?'Optional browser speech recognition; audio may be processed by your browser provider.':tr('boxa.voice_unsupported')} disabled={!micAvailable} aria-pressed={listening} onClick={startMic}>{listening?'■':'🎙'}</button><input ref={textInput} value={input} maxLength={500} onChange={e=>setInput(e.target.value)} aria-label={tr('boxa.placeholder')} placeholder={listening?tr('boxa.listening'):tr('boxa.placeholder')}/><button type="submit" className="chat-send" disabled={!input.trim()} aria-label={tr('boxa.send')}>↗</button></form>
+      <form className="chat-input" onSubmit={e=>{e.preventDefault();send(input);}}><button type="button" className="icon-button" aria-label={tr(listening?'boxa.mic_stop':'boxa.mic_start')} title={micAvailable?'Optional browser speech recognition; audio may be processed by your browser provider.':tr('boxa.voice_unsupported')} disabled={!micAvailable} aria-pressed={listening} onClick={startMic}><Icon name={listening?'stop-fill':'mic'}/></button><input ref={textInput} value={input} maxLength={500} onChange={e=>setInput(e.target.value)} aria-label={tr('boxa.placeholder')} placeholder={listening?tr('boxa.listening'):tr('boxa.placeholder')}/><button type="submit" className="chat-send" disabled={!input.trim()} aria-label={tr('boxa.send')}><Icon name="arrow-up"/></button></form>
       <p className="chat-note">{tr('chat.disclaimer')}</p>
     </section>}
-    <button ref={launcher} className="chat-launcher" aria-label={tr('chat.title')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="chat-launch-mark"><Icon name={open?'x-lg':'chat-dots-fill'}/></span><span>{open?tr('close'):'BOXA'}</span></button>
+    <button ref={launcher} className="chat-launcher" aria-label={tr('chat.title')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="chat-launch-mark" aria-hidden="true">B</span><span>BOXA</span><Icon name={open?'chevron-down':'chevron-up'} className="chat-launch-chevron"/></button>
   </div>;
 }
