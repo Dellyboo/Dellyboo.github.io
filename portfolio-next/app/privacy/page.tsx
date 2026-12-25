@@ -9,10 +9,10 @@ export default function Privacy(){return <main className="simple-page">
   <h2>Optional anonymous analytics</h2>
   <p>If you explicitly allow analytics, the portfolio sends a limited event type (page view, project opened, contact submission, or local studio opened) and selected language to Supabase. Only daily aggregate counts are retained. The application does not attach IP addresses, device fingerprints, precise locations, visitor IDs, contact details or chat messages to analytics events. Analytics are disabled by default. You can refuse or change your choice in the website footer at any time.</p>
   <h2>Contact inquiries</h2>
-  <p>When you submit an inquiry, name, email, subject category, message, language, time and a request identifier are stored in Supabase so I can respond. EmailJS may also deliver that information to my email address for notification. Contact details are not publicly accessible through the portfolio and are used for responding to inquiries. Data is kept as needed to manage the conversation; you can request its removal by email.</p>
+  <p>When you submit an inquiry, name, email, subject category, message, language, time and a request identifier are stored in Supabase so I can respond. EmailJS may also deliver that information to my email address for notification. Contact details are not publicly accessible through the portfolio and are used for responding to inquiries. Data is kept as needed to manage the conversation; you can request its removal through the contact form.</p>
   <h2>Other services</h2>
   <p>GitHub Pages hosts this portfolio and Supabase handles its database. These services may process standard connection or operational logs under their own privacy policies. The BOXA assistant answers from portfolio content; chats are not saved by the portfolio. If you choose voice input, your browser’s speech recognition provider may process the audio. External links open their own websites and are governed by their respective privacy policies.</p>
   <h2>Your choices</h2>
-  <p>To change optional analytics, return to the portfolio and select Cookie settings in the footer. For privacy requests or contact data removal, email <a href="mailto:dellydear98@gmail.com">dellydear98@gmail.com</a>.</p>
+  <p>To change optional analytics, return to the portfolio and select Cookie settings in the footer. For privacy requests or contact data removal, use the <a href="/#contact-form">portfolio contact form</a>.</p>
   <a className="button primary" href="/">Back to portfolio</a>
 </main>}

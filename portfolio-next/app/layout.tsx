@@ -1,5 +1,16 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import './globals.css';
+import './classic.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dellyboo.github.io'),

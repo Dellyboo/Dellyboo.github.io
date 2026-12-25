@@ -1,4 +1,5 @@
 import { baseTranslations } from './base-translations';
+import { classicTranslations } from './classic-translations';
 import type { Lang } from './content';
 type Localized = [string,string,string,string,string];
 const words: Record<string,Localized> = {
@@ -77,9 +78,10 @@ const words: Record<string,Localized> = {
  'contact.topic.other':['Other inquiry','Autre demande','その他','Swali jingine','Ikindi kibazo'],
  'contact.notice':['By submitting, you agree that I may use these details to respond. See the privacy notice.','En envoyant, vous acceptez que j’utilise ces informations pour vous répondre. Voir la confidentialité.','送信すると、返信のために入力情報を利用することに同意したものとします。プライバシー通知をご覧ください。','Kwa kutuma, unakubali nitumie taarifa hizi kukujibu. Soma taarifa ya faragha.','Urungitse, uremerera gukoresha ayo makuru kugira ndakwishure. Raba amategeko y’ibanga.'],
  'contact.saved':['Your inquiry has been received. Thank you!','Votre demande a bien été reçue. Merci !','お問い合わせを受け付けました。ありがとうございます。','Ombi lako limepokelewa. Asante!','Ubutumwa bwawe bwashitse. Urakoze!'],
- 'contact.failed':['I couldn’t confirm delivery. Your message is still here; retry or send it by email.','La réception n’a pas pu être confirmée. Votre message est conservé ici ; réessayez ou envoyez-le par e-mail.','送信を確認できませんでした。入力は保持されています。再試行するかメールでご連絡ください。','Sikuweza kuthibitisha upokeaji. Ujumbe wako bado upo; jaribu tena au tuma kwa barua pepe.','Sinashoboye kwemeza ko ubutumwa bwashitse. Buracari hano; subira ugerageze canke koresha imeyili.'],
- 'contact.email':['Send by email instead','Envoyer par e-mail','メールで送信','Tuma kwa barua pepe','Rungika kuri imeyili'],
- 'contact.emailOnly':['Opening your email app does not send the message automatically.','L’ouverture de votre messagerie n’envoie pas automatiquement le message.','メールアプリを開くだけでは送信されません。','Kufungua programu ya barua pepe hakutumi ujumbe moja kwa moja.','Kwugurura imeyili ntibirungika ubutumwa ubwavyo.'],
+ 'contact.savedNoEmail':["Your message was saved securely, but the email notification could not be confirmed. Please retry or contact me on LinkedIn.", "Votre message a été enregistré, mais la notification par e-mail n’a pas été confirmée. Réessayez ou contactez-moi sur LinkedIn.", "メッセージは保存されましたが、メール通知を確認できませんでした。再試行するかLinkedInでご連絡ください。", "Ujumbe umehifadhiwa, lakini arifa ya barua pepe haijathibitishwa. Jaribu tena au wasiliana nami kwenye LinkedIn.", "Ubutumwa bwabitswe, ariko imeyili ntiyemejwe. Subira ugerageze canke unyandikire kuri LinkedIn."],
+ 'contact.failed':["I couldn’t confirm delivery. Your message is still here; retry or contact me on LinkedIn.", "La réception n’a pas pu être confirmée. Votre message est conservé ici ; réessayez ou contactez-moi sur LinkedIn.", "送信を確認できませんでした。入力は保持されています。再試行するかLinkedInでご連絡ください。", "Sikuweza kuthibitisha upokeaji. Ujumbe wako bado upo; jaribu tena au wasiliana nami kwenye LinkedIn.", "Sinashoboye kwemeza ko ubutumwa bwashitse. Buracari hano; subira ugerageze canke unyandikire kuri LinkedIn."],
+ 'contact.formLink':["Send me a message", "Envoyez-moi un message", "メッセージを送る", "Nitumie ujumbe", "Nyandikira"],
+ 'contact.alternative':["Contact me on LinkedIn instead", "Me contacter sur LinkedIn", "LinkedInで連絡する", "Wasiliana nami kwenye LinkedIn", "Nyandikira kuri LinkedIn"],
  'contact.invalid':['Check your name, email and message (at least 10 characters).','Vérifiez votre nom, e-mail et message (10 caractères minimum).','名前、メール、本文（10文字以上）をご確認ください。','Kagua jina, barua pepe na ujumbe (angalau herufi 10).','Suzuma izina, imeyili n’ubutumwa (indome 10 n’imiburiburi).'],
  'cookies.title':['Your privacy choices','Vos choix de confidentialité','プライバシー設定','Chaguo zako za faragha','Amahitamwo y’ibanga'],
  'cookies.desc':['This site uses a small cookie to remember your choices. Anonymous analytics are optional and disabled until you agree.','Ce site utilise un petit cookie pour mémoriser vos choix. Les statistiques anonymes restent désactivées sans votre accord.','選択を保存するCookieを使用します。匿名アクセス解析は同意するまで無効です。','Tovuti hutumia kidakuzi kukumbuka chaguo zako. Takwimu zisizotambulisha mtu hazianzi hadi ukubali.','Urubuga rukoresha cookie ntoya kwibuka amahitamwo yawe. Imibare itakumenyesha ntikora utaremeye.'],
@@ -102,6 +104,7 @@ const words: Record<string,Localized> = {
 };
 const idx: Record<Lang,number> = {en:0,fr:1,ja:2,sw:3,rn:4};
 export function t(lang:Lang,key:string):string {
+  if(key.startsWith('classic.')) return classicTranslations[lang]?.[key.slice(8)] ?? classicTranslations.en[key.slice(8)] ?? key;
   const legacy = baseTranslations[lang] as Record<string,string>;
   return words[key]?.[idx[lang]] ?? legacy[key] ?? (baseTranslations.en as Record<string,string>)[key] ?? key;
 }

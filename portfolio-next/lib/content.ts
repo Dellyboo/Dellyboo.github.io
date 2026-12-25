@@ -2,7 +2,6 @@ export const languages = ['en','fr','ja','sw','rn'] as const;
 export type Lang = typeof languages[number];
 export const languageNames: Record<Lang,string> = {en:'English',fr:'Français',ja:'日本語',sw:'Kiswahili',rn:'Ikirundi'};
 export const languageFlags: Record<Lang,string> = {en:'🇬🇧',fr:'🇫🇷',ja:'🇯🇵',sw:'🇹🇿',rn:'🇧🇮'};
-export const EMAIL = 'dellydear98@gmail.com';
 export const GITHUB = 'https://github.com/Dellyboo';
 export const LINKEDIN = 'https://www.linkedin.com/in/mugisha-dear-duvet-670b78335/';
 

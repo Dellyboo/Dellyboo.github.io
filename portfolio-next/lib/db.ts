@@ -36,24 +36,23 @@ export function validateInquiry(name:string,email:string,message:string){
 
 async function notifyByEmail(inquiry:Inquiry) {
   if(!EMAILJS_PUBLIC_KEY||!EMAILJS_SERVICE_ID||!EMAILJS_TEMPLATE_ID||[EMAILJS_PUBLIC_KEY,EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID].some(x=>x.includes('REPLACE_ME')))return false;
-  const subject='Portfolio inquiry from '+inquiry.name+': '+inquiry.message.replace(/\s+/g,' ').slice(0,65);
+  const subject='Portfolio inquiry from '+inquiry.name.replace(/[\r\n]+/g,' ').trim();
   const {default:emailjs}=await import('@emailjs/browser');
-  await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{from_name:inquiry.name,from_email:inquiry.email,subject,message:inquiry.message},{publicKey:EMAILJS_PUBLIC_KEY});
+  await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{from_name:inquiry.name,from_email:inquiry.email,reply_to:inquiry.email,subject,message:inquiry.message+'\n\nTopic: '+inquiry.topic+'\nReference: '+inquiry.request_id},{publicKey:EMAILJS_PUBLIC_KEY});
   return true;
 }
 
 export async function submitInquiry(inquiry: Inquiry):Promise<{stored:boolean;emailed:boolean}>{
   let stored=false;
-  let duplicate=false;
   if(supabase){
     try{
       const {error}=await supabase.from('portfolio_messages').insert(inquiry);
-      // A duplicate request ID means the same previously retried submission was already received.
-      if(!error||error.code==='23505'){stored=true;duplicate=error?.code==='23505';}
-    }catch{/* Email remains an alternative. */}
+      // The same request ID permits a notification retry without creating another message.
+      stored=!error||error.code==='23505';
+    }catch{/* Never bypass database validation or rate limits. */}
   }
+  if(!stored)return {stored:false,emailed:false};
   let emailed=false;
-  // A message already safely stored is considered received even if notification fails.
-  try{if(!duplicate)emailed=await notifyByEmail(inquiry);}catch{/* Don't report email success if provider failed. */}
+  try{emailed=await notifyByEmail(inquiry);}catch{/* The form retains input for a retry. */}
   return {stored,emailed};
 }
