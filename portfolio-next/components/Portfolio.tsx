@@ -117,7 +117,7 @@ export default function Portfolio(){
           {primarySections.map(id=><a key={id} href={'#'+id} className={'nav-link'+(active===id?' active':'')} aria-current={active===id?'location':undefined} onClick={()=>setActive(id)}>{tr('nav.'+id)}</a>)}
         </nav>
         <div className="navbar__right">
-          <label className="language-control"><span className="flag" aria-hidden="true">{languageFlags[lang]}</span><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{l.toUpperCase()} – {languageNames[l]}</option>)}</select></label>
+          <label className="language-control language-control--icon" title={tr('language')+': '+languageNames[lang]}><Icon name="globe2"/><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{languageNames[l]}</option>)}</select></label>
           <ThemeToggle lang={lang}/>
           <a className="btn btn--sm btn--primary nav-cta" href="#contact"><Icon name="rocket-takeoff"/>{tr('nav.contactMe')}</a>
           <button ref={navButton} className={'nav-toggle'+(mobileOpen?' is-open':'')} type="button" aria-label={tr('nav.menu')} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}><span/><span/><span/></button>
