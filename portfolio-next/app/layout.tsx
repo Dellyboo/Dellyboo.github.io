@@ -11,6 +11,7 @@ import '@fontsource/jetbrains-mono/latin-700.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './globals.css';
 import './classic.css';
+import './theme.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dellyboo.github.io'),
@@ -25,5 +26,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width:'device-width', initialScale:1, themeColor:'#081322' };
 export default function RootLayout({children}: Readonly<{children:React.ReactNode}>) {
-  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:"try{var light=document.cookie.split(';').some(function(c){return c.trim()==='portfolio_theme=light'});document.documentElement.dataset.theme=light?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f5f9f8':'#0a1424'}catch(e){}"}}/></head><body>{children}</body></html>;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Image from 'next/image';
+import { ThemeToggle } from './ThemeToggle';
 import { projects, skills, experience, fallbackHobbies, languages, languageNames, languageFlags, GITHUB, LINKEDIN } from '@/lib/content';
 import type { Lang, Project } from '@/lib/content';
 import { t } from '@/lib/i18n';
@@ -115,6 +116,7 @@ export default function Portfolio(){
         </nav>
         <div className="navbar__right">
           <label className="language-control"><span className="flag" aria-hidden="true">{languageFlags[lang]}</span><span className="sr-only">{tr('language')}</span><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label={tr('language')}>{languages.map(l=><option value={l} key={l}>{l.toUpperCase()} – {languageNames[l]}</option>)}</select></label>
+          <ThemeToggle lang={lang}/>
           <a className="btn btn--sm btn--primary nav-cta" href="#contact"><Icon name="rocket-takeoff"/>{tr('nav.contactMe')}</a>
           <button ref={navButton} className={'nav-toggle'+(mobileOpen?' is-open':'')} type="button" aria-label={tr('nav.menu')} aria-controls="mobile-navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}><span/><span/><span/></button>
         </div>
