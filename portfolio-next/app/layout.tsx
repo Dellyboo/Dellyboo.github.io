@@ -15,11 +15,11 @@ import './theme.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dellyboo.github.io'),
-  title: { default: 'Mugisha Dear Duvet | Software Engineer & AIoT Developer', template: '%s | Mugisha Dear Duvet' },
-  description: 'Software engineer and AIoT researcher based in Kobe, Japan. Explore BOXA Ride, clean-energy IoT research, web applications and digital product development.',
+  title: { default: 'Mugisha Dear Duvet | Web, Mobile & AI Developer', template: '%s | Mugisha Dear Duvet' },
+  description: 'Software engineer focused on web and mobile applications and artificial intelligence, based in Kobe, Japan. Explore real-world software projects and prior IoT research.',
   applicationName: 'Dellyboo Portfolio',
   alternates: { canonical: '/' },
-  openGraph: { type:'website', url:'/', siteName:'Dellyboo', title:'Mugisha Dear Duvet | Software Engineer & AIoT Developer', description:'Building reliable digital products for real-world challenges.', images: [{url:'/assets/avatar.webp',width:1024,height:1024,alt:'Mugisha Dear Duvet'}] },
+  openGraph: { type:'website', url:'/', siteName:'Dellyboo', title:'Mugisha Dear Duvet | Web, Mobile & AI Developer', description:'Building reliable digital products for real-world challenges.', images: [{url:'/assets/avatar.webp',width:1024,height:1024,alt:'Mugisha Dear Duvet'}] },
   twitter: { card:'summary', title:'Mugisha Dear Duvet | Software Engineer', images:['/assets/avatar.webp'] },
   icons: { icon:'/favicon.svg?v=3' },
   robots: { index:true, follow:true }
