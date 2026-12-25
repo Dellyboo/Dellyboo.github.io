@@ -45,3 +45,6 @@ Essential cookies remember consent, language and light/dark appearance for 180 d
 
 ## Content
 Project data is maintained in `lib/content.ts`; interface translations in `lib/i18n.ts` and `lib/base-translations.ts`. Project summaries are translated into five languages; technical case-study details, existing hobbies and experience descriptions remain English for now. The two local-business demo sites retain their distinct original fictional branding and bilingual interactions.
+
+### BOXA Toolbox featured project
+The BOXA Toolbox card and details are maintained in `lib/content.ts` and `lib/i18n.ts`, with cover artwork in `public/assets/boxa-toolbox-card.webp`. The home showcase and project list/detail share the same project record, including the live and source links. The checked-in multi-route static export was patched from the previous v4 bundle using `python3 portfolio-next/scripts/toolbox-static-patch.py` from a clean v4 root checkout with these source changes; do not rerun against an already-patched v5 export. When the portfolio's split root pages are fully migrated to source routes, rebuild normally and keep the source record and artwork. The existing publish safeguard protects the currently deployed split routes from an incomplete fresh export.

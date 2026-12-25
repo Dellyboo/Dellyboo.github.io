@@ -30,6 +30,7 @@ function HeroRole({lang}:{lang:Lang}){
   return <p className="hero__role">{t(lang,'hero.kicker')}</p>;
 }
 function ProjectCover({project}:{project:Project}){
+  if(project.id==='toolbox')return <div className="project-cover cover-teal cover-toolbox" aria-hidden="true" style={{background:'#123d30'}}><img src="/assets/boxa-toolbox-card.webp" alt="" width={1200} height={630} loading="lazy" style={{width:'100%',height:'100%',objectFit:'contain',display:'block'}}/></div>;
   return <div className={`project-cover cover-${project.color} cover-${project.id}`} aria-hidden="true">
     <div className="cover-grid"/>
     <div className="cover-caption"><span>{project.category}</span><strong>{project.name}</strong></div>
@@ -62,7 +63,7 @@ function HeroShowcase({lang}:{lang:Lang}){
         </div>
         {featured.map((p,i)=><div className="showcase-slide showcase-project" key={p.id} aria-hidden={slide!==i+1}>
           <div className="showcase-art"><ProjectCover project={p}/></div>
-          <div className="showcase-caption"><span>{p.category} · {t(lang,'work.status.'+p.id)}</span><strong>{p.name}</strong></div>
+          <div className="showcase-caption"><span>{p.category} · {t(lang,'work.status.'+p.id)}</span><strong>{p.name}</strong>{p.id==='toolbox'&&p.href&&<a className="link-btn" href={p.href} target="_blank" rel="noopener noreferrer" tabIndex={slide===i+1?0:-1}>{t(lang,'work.toolbox')} <Icon name="box-arrow-up-right"/></a>}</div>
         </div>)}
       </div>
     </div>
@@ -145,7 +146,7 @@ export default function Portfolio(){
   const classic=(key:string)=>tr('classic.'+key);
   const skillIcons=['window-stack','hdd-network','database','phone','cpu','brush','tools'];
   const classicSkills=[...skills,{label:'workflow',tools:['Git & GitHub','Software debugging','Clear communication','Software testing']}];
-  const projectIcons:Record<string,string>={boxa:'car-front',smartgas:'fire',talent:'people',nebonga:'globe',restaurant:'cup-hot',request:'clipboard-check',kobe:'geo-alt',studio:'window'};
+  const projectIcons:Record<string,string>={boxa:'car-front',smartgas:'fire',talent:'people',nebonga:'globe',restaurant:'cup-hot',request:'clipboard-check',kobe:'geo-alt',studio:'window',toolbox:'tools'};
   return <div className="classic">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="navbar" id="navbar">
@@ -174,7 +175,7 @@ export default function Portfolio(){
             <h1 className="hero__title" id="hero-title">{classic('hero.greeting')} <span className="grad-text">Mugisha Dear Duvet</span></h1>
             <HeroRole lang={lang}/>
             <p className="hero__desc">{tr('hero.body')}</p>
-            <div className="hero__actions"><a className="btn btn--primary" href="#projects"><Icon name="collection"/>{tr('hero.cta1')}</a><a className="btn btn--ghost" href="#contact"><Icon name="envelope"/>{tr('hero.cta2')}</a></div>
+            <div className="hero__actions" style={{flexWrap:'wrap'}}><a className="btn btn--primary" href="#projects"><Icon name="collection"/>{tr('hero.cta1')}</a><a className="btn btn--ghost" href="#contact"><Icon name="envelope"/>{tr('hero.cta2')}</a><a className="btn btn--ghost" href="/local-business/demos/" onClick={()=>track('studio_open')}><Icon name="window"/>{tr('nav.studio')}</a><a className="btn btn--ghost" href="https://dellyboo.github.io/pocket-toolbox/" target="_blank" rel="noopener noreferrer"><Icon name="tools"/>{tr('work.toolbox')}</a></div>
           </div>
           <HeroShowcase lang={lang}/>
         </div>
@@ -189,7 +190,7 @@ export default function Portfolio(){
             <div className="project-card__top"><Icon name={projectIcons[p.id]||'code'}/><span className="project-card__tag-primary">{p.category} · {tr('work.status.'+p.id)}</span></div>
             <h3>{p.name}</h3><p>{tr('work.desc.'+p.id)}</p>
             <div className="project-card__tags">{p.stack.map(s=><span className="tag" key={s}>{s}</span>)}</div>
-            <div className="project-card__links"><button className="link-btn" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><Icon name="info-circle"/>{tr('work.details')}</button>{p.href&&<a className="link-btn" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}><Icon name={p.link==='View source'?'github':'box-arrow-up-right'}/>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}</div>
+            <div className="project-card__links" style={p.sourceHref?{flexWrap:'wrap'}:undefined}><button className="link-btn" aria-label={p.name+': '+tr('work.details')} onClick={()=>openProject(p)}><Icon name="info-circle"/>{tr('work.details')}</button>{p.href&&<a className="link-btn" href={p.href} {...(p.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})} onClick={()=>p.id==='studio'&&track('studio_open')}><Icon name={p.link==='View source'?'github':'box-arrow-up-right'}/>{tr(p.id==='studio'?'work.demos':p.link==='View source'?'work.source':'work.website')}</a>}{p.sourceHref&&<a className="link-btn" href={p.sourceHref} target="_blank" rel="noopener noreferrer"><Icon name="github"/>{tr('work.source')}</a>}</div>
             </div>
           </article>)}</div>
         </div>
@@ -236,7 +237,7 @@ export default function Portfolio(){
     </main>
     <footer className="footer"><div className="section__inner footer__inner"><span>© {new Date().getFullYear()} Mugisha Dear Duvet — Software Engineer</span><div className="footer__links"><a href="/local-business/" onClick={()=>track('studio_open')}>Local Web Studio</a><a href="/privacy/">{tr('cookies.privacy')}</a><button onClick={()=>setCookieOpen(true)}>{tr('cookies.manage')}</button><a className="back-to-top" href="#home"><Icon name="arrow-up-circle"/>{tr('footer.top')}</a></div></div></footer>
     <Modal open={selected!==null} onClose={()=>setSelected(null)} label={selected?.name||tr('work.details')} closeLabel={tr('close')}>
-      {selected&&<><ProjectCover project={selected}/><div className="detail-content"><p className="section-kicker">{tr('work.status.'+selected.id)}</p><h2>{selected.name}</h2><p>{tr('work.desc.'+selected.id)}</p><h3>{tr('work.contribution')}</h3><ul className="detail-list">{(selected.id==='studio'?studioDetails[lang]:selected.details).map(d=><li key={d}>{d}</li>)}</ul><ul className="tag-list">{selected.stack.map(s=><li key={s}>{s}</li>)}</ul>{selected.href&&<a className="button primary" href={selected.href} {...(selected.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{tr(selected.id==='studio'?'work.demos':selected.link==='View source'?'work.source':'work.website')}</a>}</div></>}
+      {selected&&<><ProjectCover project={selected}/><div className="detail-content"><p className="section-kicker">{tr('work.status.'+selected.id)}</p><h2>{selected.name}</h2><p>{tr('work.desc.'+selected.id)}</p><h3>{tr('work.contribution')}</h3><ul className="detail-list">{(selected.localizedDetails?.[lang]||(selected.id==='studio'?studioDetails[lang]:selected.details)).map(d=><li key={d}>{d}</li>)}</ul><ul className="tag-list">{selected.stack.map(s=><li key={s}>{s}</li>)}</ul>{selected.href&&<a className="button primary" href={selected.href} {...(selected.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{tr(selected.id==='studio'?'work.demos':selected.link==='View source'?'work.source':'work.website')}</a>}{selected.sourceHref&&<a className="button" href={selected.sourceHref} target="_blank" rel="noopener noreferrer" style={{marginInlineStart:8}}><Icon name="github"/>{tr('work.source')}</a>}</div></>}
     </Modal>
     <Modal open={hobby!==null} onClose={()=>setHobby(null)} label={hobby?.title||tr('nav.hobbies')} closeLabel={tr('close')}>{hobby&&<div className="detail-content hobby-detail">{hobby.image_url&&<img src={hobby.image_url} alt={hobby.title} loading="lazy"/>}<h2>{hobby.title}</h2><p>{hobby.description}</p></div>}</Modal>
     {cookieOpen&&ready&&<aside className="cookie-banner" aria-label={tr('cookies.title')}><div className="cookie-copy"><p className="section-kicker">{tr('cookies.title')}</p><p>{tr('cookies.desc')}</p><a href="/privacy/">{tr('cookies.privacy')}</a></div><div className="cookie-actions"><button className="button secondary" onClick={()=>chooseConsent('essential')}>{tr('cookies.essential')}</button><button className="button primary" onClick={()=>chooseConsent('analytics')}>{tr('cookies.accept')}</button></div></aside>}
