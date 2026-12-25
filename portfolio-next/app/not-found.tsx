@@ -1,1 +1,2 @@
-export default function NotFound(){return <main className="simple-page"><a className="brand" href="/"><span className="brand-mark">D</span>dellyboo<span className="accent">.</span></a><h1>Page not found.</h1><p>This page may have moved. The portfolio is still here.</p><a className="button primary" href="/">Back to portfolio</a></main>}
+import { ThemeToggle } from '@/components/ThemeToggle';
+export default function NotFound(){return <main className="simple-page"><div className="simple-top"><a className="brand" href="/"><span className="sub-brand-mark">&lt;/&gt;</span>dellyboo</a><ThemeToggle/></div><h1>Page not found.</h1><p>This page may have moved. The portfolio is still here.</p><a className="button primary" href="/">Back to portfolio</a></main>}

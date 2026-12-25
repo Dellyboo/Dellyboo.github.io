@@ -1,11 +1,12 @@
+import { ThemeToggle } from '@/components/ThemeToggle';
 import type { Metadata } from 'next';
 export const metadata:Metadata={title:'Privacy & cookie notice',description:'Learn how this portfolio handles contact inquiries, preferences and optional analytics.',alternates:{canonical:'/privacy/'}};
 export default function Privacy(){return <main className="simple-page">
-  <a className="brand" href="/"><span className="brand-mark">D</span>dellyboo<span className="accent">.</span></a>
+  <div className="simple-top"><a className="brand" href="/"><span className="sub-brand-mark">&lt;/&gt;</span>dellyboo</a><ThemeToggle/></div>
   <h1>Privacy & cookie notice</h1>
   <p>This portfolio is operated by Mugisha Dear Duvet. Its purpose is to showcase professional work and make it easy to get in touch.</p>
   <h2>Cookies and preferences</h2>
-  <p>The first-party <code>portfolio_consent_v2</code> cookie saves your privacy choice for up to 180 days. A <code>portfolio_language</code> cookie remembers the language you choose, also for up to 180 days. These are preference cookies. They are not advertising identifiers.</p>
+  <p>The first-party <code>portfolio_consent_v2</code> cookie saves your privacy choice for up to 180 days. A <code>portfolio_language</code> cookie remembers the language you choose, also for up to 180 days. A <code>portfolio_theme</code> cookie remembers your chosen light or dark appearance for up to 180 days. These are preference cookies. They are not advertising identifiers.</p>
   <h2>Optional anonymous analytics</h2>
   <p>If you explicitly allow analytics, the portfolio sends a limited event type (page view, project opened, contact submission, or local studio opened) and selected language to Supabase. Only daily aggregate counts are retained. The application does not attach IP addresses, device fingerprints, precise locations, visitor IDs, contact details or chat messages to analytics events. Analytics are disabled by default. You can refuse or change your choice in the website footer at any time.</p>
   <h2>Contact inquiries</h2>

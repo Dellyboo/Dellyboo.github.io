@@ -64,17 +64,39 @@ try{
   assert.equal(await form.getByLabel('Name',{exact:true}).inputValue(),'QA Offline');const savedCount=savedIDs.size;
   failEmail=false;
   await form.getByRole('button',{name:'Send message',exact:false}).click();await form.getByText('Your inquiry has been received. Thank you!').waitFor();assert.equal(savedIDs.size,savedCount,'Retry did not create another DB row');
-  // Every supported language and each representative width must fit without horizontal overflow.
-  for(const lang of ['en','fr','ja','sw','rn']){
-    await page.locator('.language-control select').selectOption(lang);
-    await page.waitForTimeout(75);
-    assert.equal(await page.locator('html').getAttribute('lang'),lang);
-    for(const width of [320,375,768,1024,1440]){
-      await page.setViewportSize({width,height:900});await page.waitForTimeout(35);
-      const measure=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
-      assert.ok(measure.scroll<=measure.viewport+1,lang+' layout overflows at '+width+': '+JSON.stringify(measure));
+  // Check both theme palettes across languages and viewports; test actual header bounds, not just body overflow.
+  for(const theme of ['dark','light']){
+    if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('.theme-toggle').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    for(const lang of ['en','fr','ja','sw','rn']){
+      await page.locator('.language-control select').selectOption(lang);
+      await page.waitForTimeout(50);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      for(const width of [320,375,768,1024,1280,1440]){
+        await page.setViewportSize({width,height:900});await page.waitForTimeout(30);
+        const m=await page.evaluate(()=>{const toggle=document.querySelector('.theme-toggle').getBoundingClientRect();const nav=document.querySelector('.navbar__right').getBoundingClientRect();return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,toggleRight:toggle.right,toggleLeft:toggle.left,navRight:nav.right};});
+        assert.ok(m.scroll<=m.viewport+1&&m.toggleLeft>=0&&m.toggleRight<=m.viewport+1&&m.navRight<=m.viewport+1,theme+' '+lang+' layout overflows at '+width+': '+JSON.stringify(m));
+      }
     }
   }
+  await page.locator('.language-control select').selectOption('en');
+  await page.reload();await page.getByRole('button',{name:'Switch to dark theme'}).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light','Light preference survives reload');
+  assert.equal(eventCount,2,'Theme changes do not send analytics after revocation');
+  for (const [width,height,label] of [[1440,900,'desktop'],[390,844,'mobile']]){
+    await page.setViewportSize({width,height});
+    for (const theme of ['light','dark']){
+      if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('.theme-toggle').click();
+      await page.goto(base+'/#home');await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.screenshot({path:'/tmp/dellyboo-theme-'+theme+'-'+label+'.png'});
+      if(label==='desktop'){await page.locator('#projects').scrollIntoViewIfNeeded();await page.screenshot({path:'/tmp/dellyboo-projects-'+theme+'.png'});}
+    }
+  }
+  await page.locator('.theme-toggle').click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await page.goto(base+'/privacy/');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await page.getByRole('button',{name:'Switch to dark theme'}).click();
+  await page.goto(base+'/#home');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('.language-control select').selectOption('en');
   await page.setViewportSize({width:390,height:844});await page.goto(base+'/#home');
   await page.getByRole('button',{name:'Menu',exact:true}).click();assert.ok(await page.locator('#mobile-navigation').isVisible());
@@ -85,5 +107,5 @@ try{
   await page.goto(base+'/local-business/');await page.getByRole('button',{name:'Switch to Japanese'}).click();assert.match(await page.locator('h1').innerText(),/見つけやすく/);await page.getByRole('button',{name:'Switch to English'}).click();await page.getByRole('button',{name:'Generate inquiry preview'}).click();assert.match(await page.getByRole('status').innerText(),/¥39,000/);
   for(const demo of ['harbor-spice','iron-line']){await page.goto(base+'/local-business/'+demo+'/');assert.ok(await page.locator('h1').isVisible());for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});const m=await page.evaluate(()=>({screen:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.screen+1,demo+' horizontal overflow '+width);}}
   assert.deepEqual(errors,[],'No uncaught browser errors');
-  console.log('PASS: 25 language/viewport combinations, project filters and modal, chat, consent accept/reject/revoke, mocked contact success/error, mobile navigation, privacy page, studio preview and both live demo layouts.');
+  console.log('PASS: 60 theme/language/viewport combinations, persistent theme across reloads and pages, project filters and modal, chat, consent accept/reject/revoke, mocked contact success/error, mobile navigation, privacy page, studio preview and both live demo layouts.');
 }finally{for(const page of pages)await page.close();await context.close();await browser.close();server.close();}
