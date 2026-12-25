@@ -4,6 +4,7 @@ import type { Lang } from './content';
 type Localized = [string,string,string,string,string];
 const words: Record<string,Localized> = {
  'nav.experience':['Experience','Expérience','経歴','Uzoefu','Ubumenyi n’akazi'],
+ 'nav.studio':['Website demos','Démos de sites','Webサイトのデモ','Mifano ya tovuti','Ivyerekanwa vy’imbuga'],
  'nav.work':['Work','Projets','制作実績','Miradi','Imigambi'],
  'nav.menu':['Menu','Menu','メニュー','Menyu','Urutonde'],
  'nav.contactMe':['Get in touch','Me contacter','お問い合わせ','Wasiliana nami','Nyandikira'],
@@ -24,6 +25,9 @@ const words: Record<string,Localized> = {
  'work.contribution':['What this project covers','Périmètre du projet','プロジェクト内容','Mradi unahusu nini','Ico umugambi urimwo'],
  'work.source':['View source','Code source','ソースコード','Tazama msimbo','Raba code'],
  'work.website':['Visit website','Visiter le site','サイトを見る','Tembelea tovuti','Raba urubuga'],
+ 'work.toolbox':["Open BOXA Toolbox","Ouvrir BOXA Toolbox","BOXA Toolboxを開く","Fungua BOXA Toolbox","Ugurura BOXA Toolbox"],
+ 'work.status.toolbox':["Live · Open source","En ligne · Open source","公開中・オープンソース","Inapatikana · Msimbo wazi","Irahari · Code yuguruye"],
+ 'work.desc.toolbox':["A free privacy-first web toolbox with 11 everyday utilities, 13 languages and automatic browser-language matching. All processing stays on your device; MIT-licensed and open source.","Une boîte à outils web gratuite, respectueuse de la vie privée : 11 utilitaires, 13 langues et détection automatique de la langue du navigateur. Tout est traité sur votre appareil ; code libre sous licence MIT.","プライバシーを重視した無料Webツール集。11の便利機能、13言語、ブラウザー言語の自動判定に対応。処理はすべて端末内で完結するMITライセンスのオープンソースです。","Zana za wavuti za bure zinazolinda faragha: zana 11 za kila siku, lugha 13 na utambuzi wa lugha ya kivinjari kiotomatiki. Uchakataji wote unafanyika kwenye kifaa chako; msimbo wazi wenye leseni ya MIT.","Urubuga rw’ibikoresho vy’ubuntu ruharanira ibanga: ibikoresho 11 vyo gukoresha ku musi ku musi, indimi 13 no guhitamwo ururimi rukurikije rwa mucukumbuzi. Ibikorwa vyose bikorerwa ku gikoresho cawe; code yuguruye ifise uruhusha rwa MIT."],
  'work.demos':['Explore demos','Explorer les démos','デモを見る','Chunguza mifano','Raba ivyerekanwa'],
  'work.status.boxa':['In development','En développement','開発中','Inaendelezwa','Uriko urategurwa'],
  'work.status.smartgas':['Research prototype','Prototype de recherche','研究プロトタイプ','Mfano wa utafiti','Igerageza ry’ubushakashatsi'],
