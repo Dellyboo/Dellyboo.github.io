@@ -1,0 +1,22 @@
+{
+  "home": {
+    "title": "Local Web Studio | Dellyboo",
+    "description": "Eighteen fictional, interactive Japanese/English website concepts by Dellyboo in Kobe. Explore responsive designs for local businesses.",
+    "path": "/local-business/"
+  },
+  "demos": {
+    "title": "18 Bilingual Website Demos | Dellyboo Local Web Studio",
+    "description": "Explore eighteen fictional Japanese/English mobile-friendly website demos, with category filters, interactive previews and design inquiries.",
+    "path": "/local-business/demos/"
+  },
+  "pricing": {
+    "title": "Website Pricing & Packages | Dellyboo Local Web Studio",
+    "description": "Compare starting website packages for local businesses: profile audit, responsive one-page site and Japanese/English bilingual bundle. Final scope agreed before work.",
+    "path": "/local-business/pricing/"
+  },
+  "contact": {
+    "title": "Project Inquiry | Dellyboo Local Web Studio",
+    "description": "Prepare a website inquiry with a business type and package, review the preview and explicitly send your details to Dellyboo.",
+    "path": "/local-business/contact/"
+  }
+}
